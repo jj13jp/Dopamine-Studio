@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react"
+import { localize, useLanguage } from "@/preferences"
 import { Play, Square } from "lucide-react"
 import { useEffectPlayer } from "@dopamine-studio/react"
 import { duration, type Layer, type Project } from "@dopamine-studio/schema"
 import { useStudio } from "@/project/store"
+import { layerLabel } from "@/editor/Layers"
 import { Target, theme } from "@/gallery/Target"
 import { Button } from "@/ui/Button"
 function Track({
@@ -16,6 +18,7 @@ function Track({
   change: (l: Layer) => void
   select: () => void
 }) {
+  const language = useLanguage()
   const begin = useStudio((s) => s.begin),
     commit = useStudio((s) => s.commit)
   const drag = useRef<{
@@ -62,13 +65,14 @@ function Track({
           commit()
         }}
       >
-        {layer.name}
-        <i title="Resize duration" />
+        {layerLabel(language, layer)}
+        <i title={localize(language, "Resize duration", "長さを調整")} />
       </button>
     </div>
   )
 }
 export function Playback({ project, select }: { project: Project; select: (id: string) => void }) {
+  const language = useLanguage()
   const sound = useStudio((s) => s.sound),
     reducedMotion = useStudio((s) => s.reducedMotion),
     edit = useStudio((s) => s.edit)
@@ -129,8 +133,13 @@ export function Playback({ project, select }: { project: Project; select: (id: s
   return (
     <section className="playback">
       <div className="preview">
-        <h3>Live preview</h3>
-        <button {...theme(project)} aria-label="Play preview" ref={player.ref} onClick={play}>
+        <h3>{localize(language, "Live preview", "ライブプレビュー")}</h3>
+        <button
+          {...theme(project)}
+          aria-label={localize(language, "Play preview", "プレビューを再生")}
+          ref={player.ref}
+          onClick={play}
+        >
           <Target project={project} />
         </button>
         <div className="transport">
@@ -138,21 +147,21 @@ export function Playback({ project, select }: { project: Project; select: (id: s
             {playing ? (
               <>
                 <Square />
-                Stop
+                {localize(language, "Stop", "停止")}
               </>
             ) : (
               <>
                 <Play />
-                Play
+                {localize(language, "Play", "再生")}
               </>
             )}
           </Button>
-          <span>Space</span>
+          <span>{localize(language, "Space", "スペースキー")}</span>
         </div>
       </div>
       <section className="timeline">
         <h3>
-          Timeline{" "}
+          {localize(language, "Timeline", "タイムライン")}{" "}
           <output ref={time} aria-live="off">
             0 ms
           </output>{" "}
@@ -160,7 +169,7 @@ export function Playback({ project, select }: { project: Project; select: (id: s
         </h3>
         <input
           type="range"
-          aria-label="Seek visual preview"
+          aria-label={localize(language, "Seek visual preview", "プレビューの再生位置")}
           min={0}
           max={span}
           defaultValue={0}

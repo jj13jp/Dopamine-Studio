@@ -23,6 +23,8 @@ Vite が表示する URL を開きます。標準ポートなら [Studio](http:/
 
 ![レイヤー、プレビュー、Inspector、タイムライン](docs/images/editor.png)
 
+ヘッダーの歯車から表示言語（English・日本語）とテーマ（ライト・ダーク）を選べます。初期値は英語・ダークで、選択はブラウザに保存されます。
+
 ## アプリへの組み込み
 
 ローカルの pnpm ワークスペース用です。公開 npm パッケージはありません。まず `pnpm build` を実行します。利用側を同じ workspace の apps 配下に置き、React 19 のアプリから `@dopamine-studio/react` と `@dopamine-studio/schema` を `workspace:*` で参照します。既存の別リポジトリに移す場合は packages の schema、runtime、react をセットで workspace に含めてください。

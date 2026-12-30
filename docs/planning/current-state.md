@@ -2,6 +2,7 @@
 
 Phase 6 までのローカル MVP を実装。共通スキーマ、Runtime、React、10 種のプリセット、編集、履歴、Dexie、書き出し、Storybook、DOM 導入例を統合。既存の作業と重複実行しない。コミットメッセージは日本語。Serena で対象を絞る。
 
+- Studio の設定ダイアログから日英表示とライト・ダークを切り替え、選択をブラウザに保存できる。
 - 整形・静的解析は [Biome](../development/setup.md) に移行。JS / TS / JSX はダブルクォートと必要時のみのセミコロンを適用。
 - 初期 MVP 検証済み — frozen install、型検査、Lint、Vitest 32 件、ワークスペースと Storybook のビルド。本番 E2E は Chromium・Firefox・WebKit 合計 37 件成功。クリップボード読み取りは Chromium だけで検証し、他 2 件は対象外。
 - 解決済み — 保存前のお気に入り表示、再生中の設定変更による表示残り、視覚レイヤー変更時の即時プレビュー。再発防止テストあり。

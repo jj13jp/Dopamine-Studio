@@ -1,14 +1,18 @@
 @import "tailwindcss";
 :root {
   color-scheme: dark;
-  --bg: #0d0d11;
-  --line: #292931;
-  --muted: #a1a1b0;
-  --purple: #ac8aff;
+  --bg: light-dark(#f6f4f9, #0d0d11);
+  --line: light-dark(#ded9e7, #292931);
+  --muted: light-dark(#615b6e, #a1a1b0);
+  --focus-ring: light-dark(#713bd2, #be9aff);
+  --purple: light-dark(#6740b0, #ac8aff);
   background: var(--bg);
-  color: #f7f7fa;
+  color: light-dark(#20182d, #f7f7fa);
   font-family: "Geist Variable", sans-serif;
   letter-spacing: -0.005em;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 button,
 a,
@@ -23,7 +27,7 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid #be9aff;
+  outline: 2px solid var(--focus-ring);
   outline-offset: 3px;
 }
 button svg,
@@ -40,7 +44,7 @@ nav svg,
 }
 header {
   border-bottom: 1px solid var(--line);
-  background: #101014;
+  background: light-dark(#fff, #101014);
 }
 .nav,
 .brand,
@@ -75,7 +79,7 @@ nav > *,
 }
 .brand span {
   font-weight: 430;
-  color: #babac7;
+  color: light-dark(#5d556a, #babac7);
   margin-left: 4px;
 }
 nav {
@@ -92,14 +96,14 @@ nav > * {
 }
 nav .active,
 nav > *:hover {
-  color: white;
+  color: light-dark(#21172e, white);
 }
 nav .active:after {
   content: "";
   position: absolute;
   bottom: -1px;
   height: 2px;
-  background: #a176ff;
+  background: light-dark(#713bd2, #a176ff);
   width: 100%;
 }
 .tools {
@@ -117,11 +121,11 @@ nav .active:after {
   color: var(--muted);
 }
 .icon:hover {
-  background: #ffffff10;
-  color: white;
+  background: light-dark(#31204d12, #ffffff10);
+  color: light-dark(#21172e, white);
 }
 .icon[aria-pressed="true"] {
-  color: #bb9aff;
+  color: light-dark(#6335b5, #bb9aff);
   background: #875bff1a;
 }
 [data-slot="button"]:not(.border) {
@@ -156,12 +160,12 @@ h1 {
 }
 h1 em {
   font-style: normal;
-  color: #ad8bff;
+  color: light-dark(#6740b0, #ad8bff);
 }
 .hero p {
   font-size: clamp(16px, 1.32vw, 20px);
   line-height: 1.55;
-  color: #adadb9;
+  color: light-dark(#62596d, #adadb9);
   margin-top: 21px;
 }
 .art,
@@ -174,7 +178,7 @@ h1 em {
   width: 67%;
   height: 100%;
   right: -6%;
-  background: radial-gradient(ellipse closest-side, #5824b135, transparent);
+  background: radial-gradient(ellipse closest-side, light-dark(#9569da2f, #5824b135), transparent);
 }
 .wave {
   width: 100%;
@@ -185,6 +189,9 @@ h1 em {
     linear-gradient(transparent, black 15%, black 85%, transparent);
   mask-composite: intersect;
 }
+:root[data-theme="light"] .wave {
+  filter: contrast(1.4) brightness(0.68);
+}
 .try {
   position: relative;
   gap: 11px;
@@ -193,12 +200,13 @@ h1 em {
   font-weight: 600;
   padding: 17px 29px;
   border-radius: 17px;
-  background: linear-gradient(#a57bff, #7033eb);
+  color: #fff;
+  background: linear-gradient(light-dark(#7845d6, #a57bff), #7033eb);
   box-shadow:
     0 0 0 6px #9d71ff21,
     0 0 0 7px #c5aaff47,
-    0 6px 35px #7532faf0,
-    0 18px 55px #35088099,
+    0 6px 35px light-dark(#7532fa62, #7532faf0),
+    0 18px 55px light-dark(#35088032, #35088099),
     inset 0 1px 2px #fff9,
     inset 0 -3px 4px #4918b5;
   border: 1px solid #c4aaff;
@@ -222,9 +230,9 @@ h1 em {
 }
 .galleryHead small {
   font: 13px "Geist Mono Variable";
-  background: #212127;
-  border: 1px solid #32323b;
-  color: #babac7;
+  background: light-dark(#eee8f6, #212127);
+  border: 1px solid light-dark(#d7cce4, #32323b);
+  color: light-dark(#5d556a, #babac7);
   border-radius: 6px;
   padding: 2px 6px;
   vertical-align: 4px;
@@ -232,8 +240,8 @@ h1 em {
 }
 .search {
   gap: 10px;
-  background: #15151b;
-  border: 1px solid #303039;
+  background: light-dark(#fff, #15151b);
+  border: 1px solid light-dark(#d9d2e3, #303039);
   border-radius: 9px;
   padding: 0 13px;
   height: 40px;
@@ -243,7 +251,7 @@ h1 em {
 }
 .search input {
   width: 100%;
-  color: white;
+  color: light-dark(#21172e, white);
   outline: none;
 }
 .search:focus-within {
@@ -259,19 +267,19 @@ h1 em {
   font-weight: 500;
   font-size: 13px;
   letter-spacing: 0;
-  color: #b6b6c2;
+  color: light-dark(#53495f, #b6b6c2);
   padding: 7px 15px;
   border-radius: 8px;
-  background: #1a1a20;
-  border: 1px solid #2a2a32;
+  background: light-dark(#fdfbff, #1a1a20);
+  border: 1px solid light-dark(#ddd5e6, #2a2a32);
 }
 .categories button:hover {
-  color: white;
+  color: light-dark(#21172e, white);
 }
 .categories button[aria-pressed="true"] {
-  background: #2b2048;
-  color: #c7abff;
-  border-color: #67499d;
+  background: light-dark(#eee5fa, #2b2048);
+  color: light-dark(#6033ac, #c7abff);
+  border-color: light-dark(#b699d7, #67499d);
 }
 .categories svg {
   width: 14px;
@@ -284,11 +292,11 @@ h1 em {
 article {
   border-radius: 14px;
   overflow: hidden;
-  border: 1px solid #303039;
-  background: #17171d;
+  border: 1px solid light-dark(#d9d2e3, #303039);
+  background: light-dark(#fff, #17171d);
 }
 article:hover {
-  border-color: #545463;
+  border-color: light-dark(#a190b1, #545463);
 }
 .stage {
   height: clamp(174px, 14vw, 213px);
@@ -300,7 +308,7 @@ article:hover {
       color-mix(in srgb, var(--tint) 10%, transparent),
       transparent 73%
     ),
-    #121216;
+    light-dark(#efebf4, #121216);
   overflow: hidden;
 }
 .stage:before,
@@ -308,7 +316,8 @@ article:hover {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(#ffffff1a 0.8px, transparent 1px) center / 16px 16px;
+  background:
+    radial-gradient(light-dark(#4431592e, #ffffff1a) 0.8px, transparent 1px) center / 16px 16px;
   pointer-events: none;
   mask-image: radial-gradient(ellipse, #000, transparent 96%);
 }
@@ -344,13 +353,13 @@ article:hover {
 }
 .target {
   position: relative;
-  color: var(--tint);
+  color: light-dark(color-mix(in srgb, var(--tint) 40%, #211536), var(--tint));
   font-weight: 650;
   font-size: 17px;
   gap: 7px;
   justify-content: center;
   border-radius: 12px;
-  background: color-mix(in srgb, var(--tint) 9%, #141419);
+  background: color-mix(in srgb, var(--tint) 9%, light-dark(#fff, #141419));
   padding: 13px 22px;
   border: 1px solid color-mix(in srgb, var(--tint) 40%, transparent);
   box-shadow: 0 0 32px color-mix(in srgb, var(--tint) 16%, transparent);
@@ -387,7 +396,7 @@ article:hover {
   border-radius: 50px;
   padding: 9px 19px;
   letter-spacing: -1px;
-  background: linear-gradient(#49331c, #2c1f12);
+  background: linear-gradient(light-dark(#fcf3e2, #49331c), light-dark(#f7e6c8, #2c1f12));
 }
 .target.reward svg {
   width: 26px;
@@ -406,7 +415,7 @@ article footer {
   letter-spacing: -0.03em;
 }
 .cardTitle svg {
-  color: #888895;
+  color: light-dark(#675e74, #888895);
   width: 16px;
 }
 .cardTitle:hover,
@@ -430,7 +439,7 @@ article footer {
   gap: 8px;
 }
 .steps svg {
-  color: #a47aff;
+  color: light-dark(#6e42bd, #a47aff);
 }
 dialog {
   margin: auto;

@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react"
+import { localize, useLanguage } from "@/preferences"
 import { Undo2, Redo2, Upload } from "lucide-react"
 import { Group, Panel, Separator } from "react-resizable-panels"
 import type { Project } from "@dopamine-studio/schema"
 import { Share, useOpen } from "@/actions"
 import { useStudio } from "@/project/store"
+import { localizeProjectStatus } from "@/project/status"
 import { Button } from "@/ui/Button"
 import { Layers } from "@/editor/Layers"
 import { Playback } from "@/editor/Playback"
@@ -11,17 +13,21 @@ import { Inspector, Field } from "@/editor/Inspector"
 import "@/editor/editor.css"
 
 export function Editor() {
+  const language = useLanguage()
   const project = useStudio((s) => s.project)
   const open = useOpen()
   return project ? (
     <Workspace project={project} key={project.id} />
   ) : (
     <div className="empty">
-      <Button onClick={() => open()}>Create a project</Button>
+      <Button onClick={() => open()}>
+        {localize(language, "Create a project", "プロジェクトを作成")}
+      </Button>
     </div>
   )
 }
 function Workspace({ project }: { project: Project }) {
+  const language = useLanguage()
   const [id, select] = useState(""),
     [exporting, share] = useState(false)
   const edit = useStudio((s) => s.edit),
@@ -53,7 +59,7 @@ function Workspace({ project }: { project: Project }) {
     <main className="editor">
       <div className="bar">
         <Field
-          title="Project"
+          title={localize(language, "Project", "プロジェクト")}
           value={project.name}
           save={(name) => {
             if (name.length > 80) return false
@@ -62,7 +68,7 @@ function Workspace({ project }: { project: Project }) {
           }}
         />
         <select
-          aria-label="Trigger"
+          aria-label={localize(language, "Trigger", "再生条件")}
           value={project.trigger}
           onChange={(e) => {
             const trigger = e.target.value
@@ -70,23 +76,41 @@ function Workspace({ project }: { project: Project }) {
               edit({ ...project, trigger })
           }}
         >
-          <option>click</option>
-          <option>success</option>
-          <option>error</option>
+          <option value="click">{localize(language, "click", "クリック")}</option>
+          <option value="success">{localize(language, "success", "成功時")}</option>
+          <option value="error">{localize(language, "error", "エラー時")}</option>
         </select>
-        <button type="button" className="icon" aria-label="Undo" disabled={!canUndo} onClick={undo}>
+        <button
+          type="button"
+          className="icon"
+          aria-label={localize(language, "Undo", "元に戻す")}
+          disabled={!canUndo}
+          onClick={undo}
+        >
           <Undo2 />
         </button>
-        <button type="button" className="icon" aria-label="Redo" disabled={!canRedo} onClick={redo}>
+        <button
+          type="button"
+          className="icon"
+          aria-label={localize(language, "Redo", "やり直す")}
+          disabled={!canRedo}
+          onClick={redo}
+        >
           <Redo2 />
         </button>
-        <span role="status">{status}</span>
+        <span role="status">{localizeProjectStatus(language, status)}</span>
         <Button onClick={() => share(true)}>
           <Upload />
-          Export
+          {localize(language, "Export", "書き出し")}
         </Button>
       </div>
-      <p className="narrow">Preview and export here. Use a wider screen for layers and controls.</p>
+      <p className="narrow">
+        {localize(
+          language,
+          "Preview and export here. Use a wider screen for layers and controls.",
+          "この画面ではプレビューと書き出しができます。レイヤーを編集するには、より幅の広い画面を使用してください。",
+        )}
+      </p>
       <Group orientation="horizontal" className="workspace">
         <Panel defaultSize="240px" minSize="190px" maxSize="360px" className="side">
           <Layers

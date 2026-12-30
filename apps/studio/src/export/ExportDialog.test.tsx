@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { Project } from "@dopamine-studio/schema"
 import { ExportDialog } from "@/export/ExportDialog"
+import { updatePreferences } from "@/preferences"
 
 const project: Project = {
   schemaVersion: 1,
@@ -33,12 +34,29 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  updatePreferences({ language: "en", theme: "dark" })
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   Reflect.deleteProperty(navigator, "clipboard")
 })
 
 describe("ExportDialog", () => {
+  it("translates dialog controls independently of the output language", async () => {
+    updatePreferences({ language: "ja" })
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    })
+
+    render(<ExportDialog project={project} onClose={vi.fn()} />)
+    expect(screen.getByRole("dialog", { name: "エフェクトを書き出す" })).toBeDefined()
+    expect(screen.getByLabelText<HTMLSelectElement>("出力言語").value).toBe("en")
+    fireEvent.click(screen.getByRole("button", { name: "コピー" }))
+    expect(await screen.findByText("クリップボードにコピーしました。")).toBeDefined()
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining("Implementation"))
+  })
+
   it("copies the updated context and reports success", async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, "clipboard", {

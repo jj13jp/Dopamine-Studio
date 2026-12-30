@@ -1,7 +1,7 @@
 .editor {
   font-size: 13px;
-  color: #c6c6d1;
-  --panel: #15151b;
+  color: light-dark(#443b53, #c6c6d1);
+  --panel: light-dark(#fbf9fd, #15151b);
 }
 .bar,
 .layer,
@@ -24,10 +24,10 @@
   font-size: 12px;
 }
 .editor :is(input:not([type="range"]), select) {
-  border: 1px solid #36363f;
+  border: 1px solid light-dark(#c2b8cf, #36363f);
   border-radius: 6px;
-  background: #101015;
-  color: white;
+  background: light-dark(#fff, #101015);
+  color: light-dark(#21172e, white);
   padding: 6px 8px;
   min-width: 0;
 }
@@ -58,7 +58,7 @@
 }
 .editor h3 {
   font-size: 12px;
-  color: #e4e4ed;
+  color: light-dark(#312940, #e4e4ed);
   font-weight: 600;
   letter-spacing: 0.04em;
   margin-bottom: 18px;
@@ -72,13 +72,13 @@
   gap: 6px;
 }
 .layer[data-active="true"] {
-  background: #33284b;
-  color: #e8ddff;
+  background: light-dark(#ece1f9, #33284b);
+  color: light-dark(#492579, #e8ddff);
 }
 .layer button svg,
 .layerActions svg {
   width: 16px;
-  color: #aaaab9;
+  color: light-dark(#625672, #aaaab9);
 }
 .layer button:first-child {
   cursor: grab;
@@ -92,19 +92,19 @@
   text-overflow: ellipsis;
 }
 .motion {
-  --track: #ab86ff;
+  --track: light-dark(#6640a9, #ab86ff);
 }
 .particles {
-  --track: #f990c4;
+  --track: light-dark(#9d3567, #f990c4);
 }
 .glow {
-  --track: #ffbe67;
+  --track: light-dark(#895018, #ffbe67);
 }
 .sound {
-  --track: #56e2c1;
+  --track: light-dark(#286750, #56e2c1);
 }
 .counter {
-  --track: #7cb9ff;
+  --track: light-dark(#2c5891, #7cb9ff);
 }
 .layerName i {
   display: inline-block;
@@ -138,11 +138,11 @@
   padding: 2px;
 }
 .field span {
-  color: #ff849d;
+  color: light-dark(#a62c50, #ff849d);
 }
 .editor input[type="range"] {
   width: 100%;
-  accent-color: #a177ff;
+  accent-color: light-dark(#7442bd, #a177ff);
   height: 14px;
   cursor: pointer;
   margin-top: 8px;
@@ -156,13 +156,17 @@
   position: relative;
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse, #1e192f, #0f0f14 80%);
+  background: radial-gradient(
+    ellipse,
+    light-dark(#f6f1fc, #1e192f),
+    light-dark(#eae3f1, #0f0f14) 80%
+  );
 }
 .preview h3 {
   position: absolute;
   left: 20px;
   top: 16px;
-  color: #a9a9bc;
+  color: light-dark(#514461, #a9a9bc);
 }
 .preview:before {
   mask-image: none;
@@ -171,37 +175,39 @@
   position: absolute;
   bottom: 22px;
   padding: 5px 14px 5px 5px;
-  border: 1px solid #393941;
+  border: 1px solid light-dark(#c8bdd5, #393941);
   border-radius: 12px;
-  background: #19191f;
+  background: light-dark(#fff, #19191f);
   color: var(--muted);
 }
 .timeline {
   padding: 15px 20px;
   border-top: 1px solid var(--line);
   overflow: auto;
-  background: #131319;
+  background: light-dark(#f6f1fa, #131319);
 }
 .timeline h3 {
   margin-bottom: 0;
 }
 .timeline output {
   margin-left: auto;
-  color: #cdb4ff;
+  color: light-dark(#5b329b, #cdb4ff);
   font-family: "Geist Mono Variable", monospace;
 }
 .track {
   position: relative;
   margin-top: 5px;
   height: 30px;
-  background: repeating-linear-gradient(90deg, #ffffff08 0 1px, transparent 1px 10%), #1b1b22;
+  background:
+    repeating-linear-gradient(90deg, light-dark(#4d366214, #ffffff08) 0 1px, transparent 1px 10%),
+    light-dark(#eee9f4, #1b1b22);
 }
 .track button {
   position: absolute;
   top: 0;
   height: 100%;
   min-width: 14px;
-  background: color-mix(in srgb, var(--track) 22%, #14141a);
+  background: color-mix(in srgb, var(--track) 22%, light-dark(#fff, #14141a));
   border-left: 3px solid var(--track);
   border-radius: 4px;
   color: var(--track);

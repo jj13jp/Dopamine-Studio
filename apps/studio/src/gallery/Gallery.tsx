@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { localize, useLanguage } from "@/preferences"
 import {
   Bookmark,
   Search,
@@ -13,9 +14,40 @@ import { presets } from "@dopamine-studio/presets"
 import { useEffectPlayer } from "@dopamine-studio/react"
 import type { Project } from "@dopamine-studio/schema"
 import { useStudio } from "@/project/store"
+import { localizeProjectStatus } from "@/project/status"
 import { Share, useOpen } from "@/actions"
 import { Target, theme } from "@/gallery/Target"
 import { Wave } from "@/gallery/Wave"
+const japanesePresetNames: Record<string, string> = {
+  like: "いいねポップ",
+  success: "成功バースト",
+  reward: "報酬 XP",
+  spring: "スプリングボタン",
+  error: "エラーシェイク",
+  confetti: "紙吹雪",
+  star: "回転する星",
+  pulse: "ネオンパルス",
+  level: "レベルアップ",
+  ping: "やさしいチャイム",
+}
+
+const japaneseCategories: Record<string, string> = {
+  All: "すべて",
+  Social: "ソーシャル",
+  Feedback: "フィードバック",
+  Rewards: "報酬",
+  Buttons: "ボタン",
+  Saved: "お気に入り",
+}
+
+const japaneseTags: Record<string, string> = {
+  motion: "モーション",
+  particles: "パーティクル",
+  glow: "発光",
+  sound: "サウンド",
+  counter: "カウンター",
+}
+
 const repository: string | undefined = import.meta.env.VITE_REPOSITORY_URL
 const demo: Project = {
   ...presets[1].project,
@@ -28,6 +60,8 @@ const demo: Project = {
   ),
 }
 function Preview({ project, hero = false }: { project: Project; hero?: boolean }) {
+  const language = useLanguage()
+  const name = localize(language, project.name, japanesePresetNames[project.id] ?? project.name)
   const sound = useStudio((s) => s.sound),
     reducedMotion = useStudio((s) => s.reducedMotion)
   const [playing, set] = useState(false)
@@ -41,7 +75,11 @@ function Preview({ project, hero = false }: { project: Project; hero?: boolean }
     <button
       {...(hero ? { className: "try" } : theme(project))}
       ref={ref}
-      aria-label={hero ? "Try effect" : "Play " + project.name}
+      aria-label={
+        hero
+          ? localize(language, "Try effect", "エフェクトを試す")
+          : localize(language, "Play " + name, name + "を再生")
+      }
       onClick={() => {
         set(true)
         play()
@@ -50,19 +88,22 @@ function Preview({ project, hero = false }: { project: Project; hero?: boolean }
       {hero ? (
         <>
           {playing ? <Check /> : <Sparkles fill="white" />}
-          {playing ? "Played!" : "Try it out"}
+          {playing
+            ? localize(language, "Played!", "再生しました！")
+            : localize(language, "Try it out", "試してみる")}
         </>
       ) : (
         <Target project={project} />
       )}
       <span className="sr-only" role="status">
-        {playing ? "Playing " + project.name : ""}
+        {playing ? localize(language, "Playing " + name, name + "を再生中") : ""}
       </span>
     </button>
   )
 }
 const categories = ["All", ...new Set(presets.map((p) => p.category)), "Saved"]
 export function Gallery() {
+  const language = useLanguage()
   const [category, filter] = useState("All"),
     [query, search] = useState("")
   const [shared, share] = useState<Project>()
@@ -75,7 +116,14 @@ export function Gallery() {
       (category === "All" ||
         p.category === category ||
         (category === "Saved" && favorites.includes(p.project.id))) &&
-      [p.project.name, p.category, ...p.tags]
+      [
+        p.project.name,
+        p.category,
+        ...p.tags,
+        japanesePresetNames[p.project.id],
+        japaneseCategories[p.category],
+        ...p.tags.map((tag) => japaneseTags[tag]),
+      ]
         .join(" ")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
@@ -83,18 +131,34 @@ export function Gallery() {
   return (
     <main className="wrap home">
       {status.startsWith("Could not") && (
-        <p role="alert">{status}. Export JSON to keep a backup.</p>
+        <p role="alert">
+          {localizeProjectStatus(language, status)}
+          {localize(
+            language,
+            ". Export JSON to keep a backup.",
+            "。JSON を書き出してバックアップしてください。",
+          )}
+        </p>
       )}
       <section className="hero">
         <div>
           <h1>
-            Make interfaces
+            {localize(language, "Make interfaces", "インターフェースに")}
             <br />
-            <em>feel alive.</em>
+            <em>{localize(language, "feel alive.", "動きと手応えを。")}</em>
           </h1>
           <p>
-            Design, preview, and export micro-interactions
-            <br className="wide" /> for your apps. No code required.
+            {localize(
+              language,
+              "Design, preview, and export micro-interactions",
+              "操作に応える小さな演出を作成し、プレビュー。",
+            )}
+            <br className="wide" />{" "}
+            {localize(
+              language,
+              "for your apps. No code required.",
+              "コードを書かずにアプリ向けに書き出せます。",
+            )}
           </p>
         </div>
         <div className="art">
@@ -102,17 +166,17 @@ export function Gallery() {
           <Preview project={demo} hero />
         </div>
       </section>
-      <section aria-label="Preset gallery">
+      <section aria-label={localize(language, "Preset gallery", "プリセットギャラリー")}>
         <div className="galleryHead">
           <h2>
-            Presets <small>{items.length}</small>
+            {localize(language, "Presets", "プリセット")} <small>{items.length}</small>
           </h2>
           <label className="search">
             <Search />
             <input
               type="search"
-              placeholder="Search presets…"
-              aria-label="Search presets"
+              placeholder={localize(language, "Search presets…", "プリセットを検索…")}
+              aria-label={localize(language, "Search presets", "プリセットを検索")}
               value={query}
               onChange={(e) => search(e.target.value)}
             />
@@ -122,13 +186,14 @@ export function Gallery() {
           {categories.map((c) => (
             <button type="button" key={c} aria-pressed={category === c} onClick={() => filter(c)}>
               {c === "Saved" && <Bookmark />}
-              {c}
+              {localize(language, c, japaneseCategories[c] ?? c)}
             </button>
           ))}
         </div>
         <div className="cards">
           {items.map(({ project, tags }) => {
-            const { id, name } = project
+            const { id } = project
+            const name = localize(language, project.name, japanesePresetNames[id] ?? project.name)
             const saved = favorites.includes(id)
             return (
               <article key={id} style={theme(project).style}>
@@ -136,7 +201,7 @@ export function Gallery() {
                   <button
                     type="button"
                     className="icon favorite"
-                    aria-label={"Favorite " + name}
+                    aria-label={localize(language, "Favorite " + name, name + "のお気に入り")}
                     aria-pressed={saved}
                     onClick={() => toggle(id)}
                   >
@@ -158,7 +223,7 @@ export function Gallery() {
                   <button
                     type="button"
                     className="cardTitle"
-                    aria-label={"Edit " + name}
+                    aria-label={localize(language, "Edit " + name, name + "を編集")}
                     onClick={() => open(project)}
                   >
                     {name}
@@ -167,13 +232,17 @@ export function Gallery() {
                   <button
                     type="button"
                     className="icon"
-                    title="Export"
-                    aria-label={"Export " + name}
+                    title={localize(language, "Export", "書き出し")}
+                    aria-label={localize(language, "Export " + name, name + "を書き出す")}
                     onClick={() => share(project)}
                   >
                     <CodeXml />
                   </button>
-                  <div className="tags">{tags.join("  ·  ")}</div>
+                  <div className="tags">
+                    {tags
+                      .map((tag) => localize(language, tag, japaneseTags[tag] ?? tag))
+                      .join("  ·  ")}
+                  </div>
                 </footer>
               </article>
             )
@@ -181,7 +250,7 @@ export function Gallery() {
         </div>
         {!items.length && (
           <p className="empty">
-            No matching presets.{" "}
+            {localize(language, "No matching presets.", "一致するプリセットがありません。")}{" "}
             <button
               type="button"
               onClick={() => {
@@ -189,7 +258,7 @@ export function Gallery() {
                 search("")
               }}
             >
-              Show all
+              {localize(language, "Show all", "すべて表示")}
             </button>
           </p>
         )}
@@ -197,18 +266,22 @@ export function Gallery() {
       <section className="steps">
         <div>
           <Play />
-          Play a preset
+          {localize(language, "Play a preset", "プリセットを再生")}
         </div>
         <div>
           <SlidersHorizontal />
-          Edit layers in Studio
+          {localize(language, "Edit layers in Studio", "Studio でレイヤーを編集")}
         </div>
         <div>
           <CodeXml />
-          Export React, JSON or instructions for your AI agent
+          {localize(
+            language,
+            "Export React, JSON or instructions for your AI agent",
+            "React、JSON、AI エージェント向けの指示を書き出す",
+          )}
         </div>
         <a className="underline" href="/examples/runtime/">
-          Runtime example
+          {localize(language, "Runtime example", "ランタイムのサンプル")}
         </a>
         {repository && /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(repository) && (
           <a className="underline" href={repository}>

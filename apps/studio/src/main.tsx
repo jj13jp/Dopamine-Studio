@@ -11,8 +11,18 @@ import {
   useRouterState,
   createHashHistory,
 } from "@tanstack/react-router"
-import { Volume2, VolumeX, ArrowUpRight, FolderOpen, Activity, Grid2X2 } from "lucide-react"
+import {
+  Volume2,
+  VolumeX,
+  ArrowUpRight,
+  FolderOpen,
+  Activity,
+  Grid2X2,
+  Settings,
+} from "lucide-react"
 import { useOpen } from "@/actions"
+import { localize, syncPreferencesToDocument, useLanguage } from "@/preferences"
+import { SettingsDialog } from "@/ui/SettingsDialog"
 
 import { useStudio } from "@/project/store"
 import { Gallery } from "@/gallery/Gallery"
@@ -26,12 +36,19 @@ const Projects = lazy(async () => ({
 }))
 const Editor = lazy(async () => ({ default: (await import("@/editor/Editor")).Editor }))
 function Shell() {
+  const language = useLanguage()
+  const t = (en: string, ja: string) => localize(language, en, ja)
+  const [settings, setSettings] = useState(false)
+  const settingsLabel = t("Settings", "設定")
+  const reduceLabel = t("Reduce motion", "動きを抑える")
+
   const studio = useRouterState({ select: (s) => s.location.pathname === "/studio" })
   const [projects, setProjects] = useState(false)
   const init = useStudio((s) => s.init),
     ready = useStudio((s) => s.ready)
   const sound = useStudio((s) => s.sound),
     toggleSound = useStudio((s) => s.toggleSound)
+  const soundLabel = sound ? t("Mute sound", "音を消す") : t("Enable sound", "音を有効にする")
   const reduced = useStudio((s) => s.reducedMotion),
     toggleMotion = useStudio((s) => s.toggleMotion)
   const open = useOpen()
@@ -62,19 +79,19 @@ function Shell() {
           <nav>
             <Link className={!studio ? "active" : ""} to="/">
               <Grid2X2 />
-              Presets
+              {t("Presets", "プリセット")}
             </Link>
             <button type="button" disabled={!ready} onClick={() => setProjects(true)}>
               <FolderOpen />
-              Projects
+              {t("Projects", "プロジェクト")}
             </button>
           </nav>
           <div className="tools">
             <button
               type="button"
               className="icon"
-              title="Reduce motion"
-              aria-label="Reduce motion"
+              title={reduceLabel}
+              aria-label={reduceLabel}
               aria-pressed={reduced}
               onClick={toggleMotion}
             >
@@ -83,24 +100,39 @@ function Shell() {
             <button
               type="button"
               className="icon"
-              title={sound ? "Mute sound" : "Enable sound"}
-              aria-label={sound ? "Mute sound" : "Enable sound"}
+              title={soundLabel}
+              aria-label={soundLabel}
               aria-pressed={sound}
               onClick={toggleSound}
             >
               {sound ? <Volume2 /> : <VolumeX />}
             </button>
+            <button
+              type="button"
+              className="icon"
+              title={settingsLabel}
+              aria-label={settingsLabel}
+              aria-haspopup="dialog"
+              onClick={() => setSettings(true)}
+            >
+              <Settings />
+            </button>
             {!studio && (
               <Button disabled={!ready} onClick={() => open()}>
-                Open Studio <ArrowUpRight />
+                {t("Open Studio", "スタジオを開く")} <ArrowUpRight />
               </Button>
             )}
           </div>
         </div>
       </header>
-      {ready ? <Outlet /> : <p role="status">Loading projects…</p>}
+      {settings && <SettingsDialog onClose={() => setSettings(false)} />}
+      {ready ? (
+        <Outlet />
+      ) : (
+        <p role="status">{t("Loading projects…", "プロジェクトを読み込み中…")}</p>
+      )}
       {projects && (
-        <Suspense fallback="Loading projects…">
+        <Suspense fallback={t("Loading projects…", "プロジェクトを読み込み中…")}>
           <Projects
             onOpen={() => {
               setProjects(false)
@@ -113,6 +145,14 @@ function Shell() {
     </>
   )
 }
+function StudioRoute() {
+  const language = useLanguage()
+  return (
+    <Suspense fallback={localize(language, "Loading studio…", "スタジオを読み込み中…")}>
+      <Editor />
+    </Suspense>
+  )
+}
 const root = createRootRoute({ component: Shell })
 const router = createRouter({
   history: createHashHistory(),
@@ -121,14 +161,12 @@ const router = createRouter({
     createRoute({
       getParentRoute: () => root,
       path: "/studio",
-      component: () => (
-        <Suspense fallback="Loading studio…">
-          <Editor />
-        </Suspense>
-      ),
+      component: StudioRoute,
     }),
   ]),
 })
+const unsubscribe = syncPreferencesToDocument()
+import.meta.hot?.dispose(unsubscribe)
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <RouterProvider router={router} />

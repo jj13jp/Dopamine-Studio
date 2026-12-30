@@ -11,35 +11,36 @@ import {
 } from "@dopamine-studio/exporter"
 import type { Project } from "@dopamine-studio/schema"
 
+import { localize, useLanguage, useTheme } from "@/preferences"
 import "@/export/ExportDialog.css"
 
 const formats = [
-  { id: "markdown", label: "AI Context", icon: FileText },
-  { id: "json", label: "JSON", icon: Braces },
-  { id: "react", label: "React", icon: Code2 },
-  { id: "css", label: "CSS", icon: Code2 },
+  { id: "markdown", label: "AI Context", japaneseLabel: "AI 向け指示", icon: FileText },
+  { id: "json", label: "JSON", japaneseLabel: "JSON", icon: Braces },
+  { id: "react", label: "React", japaneseLabel: "React", icon: Code2 },
+  { id: "css", label: "CSS", japaneseLabel: "CSS", icon: Code2 },
 ] as const
 
-const previewTheme = EditorView.theme(
-  {
-    "&": { height: "100%", backgroundColor: "#111115", color: "#dddbea" },
-    ".cm-content": {
-      paddingTop: "0.65rem",
-      fontFamily: "'Geist Mono Variable', ui-monospace, monospace",
-    },
-    ".cm-scroller": { overflow: "auto", lineHeight: "1.65", fontSize: "0.75rem" },
-    ".cm-gutters": {
-      border: "none",
-      backgroundColor: "#111115",
-      color: "#8a869c",
-    },
-    ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "#ffffff07" },
-    "&.cm-focused": { outline: "1px solid #a78bfa", outlineOffset: "-1px" },
+const previewStyles = {
+  "&": { height: "100%", backgroundColor: "var(--code-bg)", color: "var(--code-fg)" },
+  ".cm-content": {
+    paddingTop: "0.65rem",
+    fontFamily: "'Geist Mono Variable', ui-monospace, monospace",
   },
-  { dark: true },
-)
+  ".cm-scroller": { overflow: "auto", lineHeight: "1.65", fontSize: "0.75rem" },
+  ".cm-gutters": {
+    border: "none",
+    backgroundColor: "var(--code-bg)",
+    color: "var(--code-muted)",
+  },
+  ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "var(--code-line)" },
+  "&.cm-focused": { outline: "1px solid var(--focus-ring)", outlineOffset: "-1px" },
+}
 
 function CodePreview({ content, format }: { content: string; format: ExportFormat }) {
+  const theme = useTheme()
+  const language = useLanguage()
+  const previewLabel = localize(language, "Export preview", "書き出しプレビュー")
   const host = useRef<HTMLDivElement>(null)
   const view = useRef<EditorView>(null)
 
@@ -54,10 +55,10 @@ function CodePreview({ content, format }: { content: string; format: ExportForma
         EditorView.editable.of(false),
         EditorView.contentAttributes.of({
           tabindex: "0",
-          "aria-label": "Export preview",
+          "aria-label": previewLabel,
           "aria-readonly": "true",
         }),
-        previewTheme,
+        EditorView.theme(previewStyles, { dark: theme === "dark" }),
         syntax,
       ],
     })
@@ -66,7 +67,7 @@ function CodePreview({ content, format }: { content: string; format: ExportForma
       editor.destroy()
       view.current = null
     }
-  }, [format])
+  }, [format, previewLabel, theme])
 
   useEffect(() => {
     const editor = view.current
@@ -75,7 +76,7 @@ function CodePreview({ content, format }: { content: string; format: ExportForma
       changes: { from: 0, to: editor.state.doc.length, insert: content },
       annotations: Transaction.addToHistory.of(false),
     })
-  }, [content, format])
+  }, [content, format, previewLabel, theme])
 
   return <div className="ds-export-preview" ref={host} />
 }
@@ -86,6 +87,8 @@ interface ExportDialogProps {
 }
 
 export function ExportDialog({ project, onClose }: ExportDialogProps) {
+  const language = useLanguage()
+  const t = (en: string, ja: string) => localize(language, en, ja)
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const [format, setFormat] = useState<ExportFormat>("markdown")
@@ -97,7 +100,7 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
     runtime: true,
     detail: "concise",
   })
-  const [status, setStatus] = useState("")
+  const [status, setStatus] = useState<"copied" | "copyFailed" | "downloaded" | null>(null)
   const request = useRef(0)
   const cssAvailable = useMemo(() => supportsCss(project), [project])
   const selectedFormat = format === "css" && !cssAvailable ? "markdown" : format
@@ -117,7 +120,7 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
 
   function clearStatus() {
     request.current += 1
-    setStatus("")
+    setStatus(null)
   }
 
   function updateOption<Key extends keyof ExportOptions>(key: Key, value: ExportOptions[Key]) {
@@ -127,12 +130,12 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
 
   async function copyOutput() {
     const id = ++request.current
-    setStatus("")
+    setStatus(null)
     try {
       await navigator.clipboard.writeText(file.content)
-      if (id === request.current) setStatus("Copied to clipboard.")
+      if (id === request.current) setStatus("copied")
     } catch {
-      if (id === request.current) setStatus("Could not copy. Download the file to save it.")
+      if (id === request.current) setStatus("copyFailed")
     }
   }
 
@@ -146,7 +149,16 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
     link.click()
     link.remove()
     window.setTimeout(() => URL.revokeObjectURL(url), 0)
-    setStatus("Download started.")
+    setStatus("downloaded")
+  }
+
+  const statusText = {
+    copied: t("Copied to clipboard.", "クリップボードにコピーしました。"),
+    copyFailed: t(
+      "Could not copy. Download the file to save it.",
+      "コピーできませんでした。保存するにはダウンロードしてください。",
+    ),
+    downloaded: t("Download started.", "ダウンロードを開始しました。"),
   }
 
   return (
@@ -161,65 +173,73 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
     >
       <header className="ds-export-header">
         <div>
-          <h2 id={titleId}>Export effect</h2>
+          <h2 id={titleId}>{t("Export effect", "エフェクトを書き出す")}</h2>
           <p>{project.name}</p>
         </div>
         <button
           type="button"
           className="ds-export-close"
-          aria-label="Close export"
+          aria-label={t("Close export", "書き出しを閉じる")}
           onClick={onClose}
         >
           <X size={17} aria-hidden />
         </button>
       </header>
 
-      <div className="ds-export-formats" role="group" aria-label="Output format">
-        {formats.map(({ id, label, icon: Icon }) => (
+      <div className="ds-export-formats" role="group" aria-label={t("Output format", "出力形式")}>
+        {formats.map(({ id, label, japaneseLabel, icon: Icon }) => (
           <button
             key={id}
             type="button"
             aria-pressed={selectedFormat === id}
             disabled={id === "css" && !cssAvailable}
-            title={id === "css" && !cssAvailable ? "Requires one enabled motion layer" : undefined}
+            title={
+              id === "css" && !cssAvailable
+                ? t("Requires one enabled motion layer", "有効なモーションレイヤーが1つ必要です")
+                : undefined
+            }
             onClick={() => {
               clearStatus()
               setFormat(id)
             }}
           >
             <Icon size={14} aria-hidden />
-            {label}
+            {t(label, japaneseLabel)}
           </button>
         ))}
       </div>
 
       <div className="ds-export-body">
         {selectedFormat === "markdown" && (
-          <div className="ds-export-settings" role="group" aria-label="AI context settings">
+          <div
+            className="ds-export-settings"
+            role="group"
+            aria-label={t("AI context settings", "AI 向け指示の設定")}
+          >
             <label className="ds-export-target">
-              Implementation target
+              {t("Implementation target", "組み込み先")}
               <input
                 value={options.target}
                 maxLength={240}
-                placeholder="e.g. Complete task button"
+                placeholder={t("e.g. Complete task button", "例：タスクを完了するボタン")}
                 onChange={(event) => updateOption("target", event.target.value)}
               />
             </label>
             <label>
-              Trigger
+              {t("Trigger", "再生のきっかけ")}
               <select
                 value={options.trigger}
                 onChange={(event) =>
                   updateOption("trigger", event.target.value as Project["trigger"])
                 }
               >
-                <option value="click">Click</option>
-                <option value="success">Action success</option>
-                <option value="error">Action error</option>
+                <option value="click">{t("Click", "クリック")}</option>
+                <option value="success">{t("Action success", "処理が成功したとき")}</option>
+                <option value="error">{t("Action error", "処理が失敗したとき")}</option>
               </select>
             </label>
             <label>
-              Framework
+              {t("Framework", "フレームワーク")}
               <select
                 value={options.framework}
                 onChange={(event) =>
@@ -231,7 +251,7 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
               </select>
             </label>
             <label>
-              Language
+              {t("Language", "出力言語")}
               <select
                 value={options.language}
                 onChange={(event) =>
@@ -243,15 +263,15 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
               </select>
             </label>
             <label>
-              Detail level
+              {t("Detail level", "詳細度")}
               <select
                 value={options.detail}
                 onChange={(event) =>
                   updateOption("detail", event.target.value as ExportOptions["detail"])
                 }
               >
-                <option value="concise">Concise</option>
-                <option value="detailed">Detailed</option>
+                <option value="concise">{t("Concise", "簡潔")}</option>
+                <option value="detailed">{t("Detailed", "詳細")}</option>
               </select>
             </label>
             <label className="ds-export-check">
@@ -260,26 +280,26 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
                 checked={options.runtime}
                 onChange={(event) => updateOption("runtime", event.target.checked)}
               />
-              Use Dopamine Runtime
+              {t("Use Dopamine Runtime", "Dopamine Runtime を使う")}
             </label>
           </div>
         )}
 
-        <section className="ds-export-output" aria-label="Generated output">
+        <section className="ds-export-output" aria-label={t("Generated output", "生成結果")}>
           <div className="ds-export-filename">{file.filename}</div>
           <CodePreview content={file.content} format={selectedFormat} />
         </section>
       </div>
 
       <footer className="ds-export-footer">
-        <span role="status">{status}</span>
+        <span role="status">{status && statusText[status]}</span>
         <button type="button" onClick={downloadOutput}>
           <Download size={15} aria-hidden />
-          Download
+          {t("Download", "ダウンロード")}
         </button>
         <button type="button" className="ds-export-copy" onClick={copyOutput}>
           <Copy size={15} aria-hidden />
-          Copy
+          {t("Copy", "コピー")}
         </button>
       </footer>
     </dialog>

@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { localize, useLanguage } from "@/preferences"
 import { layerSchema, type Layer } from "@dopamine-studio/schema"
 import { useStudio } from "@/project/store"
 
@@ -26,6 +27,48 @@ const limits: Record<string, number[]> = {
   startMs: [0, 10000],
   durationMs: [50, 5000],
 }
+const japaneseFieldLabels: Record<string, string> = {
+  startMs: "開始時刻 (ms)",
+  durationMs: "長さ (ms)",
+  property: "プロパティ",
+  keyframes: "キーフレーム",
+  easing: "イージング",
+  count: "個数",
+  speed: "速度",
+  spreadDeg: "拡散角 (°)",
+  directionDeg: "方向 (°)",
+  gravity: "重力",
+  size: "サイズ",
+  color: "色",
+  seed: "シード",
+  opacity: "不透明度",
+  blur: "ぼかし",
+  frequency: "周波数",
+  endFrequency: "終了周波数",
+  volume: "音量",
+  from: "開始値",
+  to: "終了値",
+  wave: "波形",
+  shape: "形状",
+}
+
+const japaneseOptions: Record<string, string> = {
+  scale: "拡大率",
+  x: "横位置",
+  y: "縦位置",
+  rotate: "回転",
+  opacity: "不透明度",
+  linear: "一定",
+  "ease-in": "加速",
+  "ease-out": "減速",
+  "ease-in-out": "加速して減速",
+  sine: "正弦波",
+  triangle: "三角波",
+  square: "四角",
+  circle: "円",
+  star: "星",
+}
+
 function label(key: string) {
   return (
     key[0].toUpperCase() +
@@ -47,6 +90,7 @@ export function Field({
   save: (s: string) => boolean
   numeric?: boolean
 }) {
+  const language = useLanguage()
   const [draft, set] = useState<string>()
   const [invalid, error] = useState(false)
   return (
@@ -71,11 +115,20 @@ export function Field({
           if (valid) set(undefined)
         }}
       />
-      {invalid && <span role="alert">Invalid value. Press Esc to reset.</span>}
+      {invalid && (
+        <span role="alert">
+          {localize(
+            language,
+            "Invalid value. Press Esc to reset.",
+            "無効な値です。Esc キーで入力を戻せます。",
+          )}
+        </span>
+      )}
     </label>
   )
 }
 export function Inspector({ layer, change }: { layer: Layer; change: (next: Layer) => void }) {
+  const language = useLanguage()
   const begin = useStudio((s) => s.begin),
     commit = useStudio((s) => s.commit)
   function update(key: string, value: unknown) {
@@ -95,14 +148,18 @@ export function Inspector({ layer, change }: { layer: Layer; change: (next: Laye
   }
   return (
     <aside className="inspector">
-      <h3>Inspector</h3>
-      <Field title="Layer name" value={layer.name} save={(v) => update("name", v)} />
+      <h3>{localize(language, "Inspector", "インスペクター")}</h3>
+      <Field
+        title={localize(language, "Layer name", "レイヤー名")}
+        value={layer.name}
+        save={(v) => update("name", v)}
+      />
       {Object.entries({
         startMs: layer.startMs,
         durationMs: layer.durationMs,
         ...layer.config,
       }).map(([key, v]) => {
-        const title = label(key)
+        const title = localize(language, label(key), japaneseFieldLabels[key] ?? label(key))
         if (typeof v === "number") {
           const [min, max, step = 1] = limits[key]
           return (
@@ -110,7 +167,7 @@ export function Inspector({ layer, change }: { layer: Layer; change: (next: Laye
               <Field title={title} value={String(v)} numeric save={(s) => update(key, Number(s))} />
               {max < 100000 && (
                 <input
-                  aria-label={title + " slider"}
+                  aria-label={localize(language, title + " slider", title + "のスライダー")}
                   type="range"
                   min={min}
                   max={max}
@@ -145,7 +202,13 @@ export function Inspector({ layer, change }: { layer: Layer; change: (next: Laye
             ) : (
               <select value={v} onChange={(e) => update(key, e.target.value)}>
                 {choices[key].map((c) => (
-                  <option key={c}>{c}</option>
+                  <option key={c} value={c}>
+                    {localize(
+                      language,
+                      c,
+                      key === "wave" && c === "square" ? "矩形波" : (japaneseOptions[c] ?? c),
+                    )}
+                  </option>
                 ))}
               </select>
             )}

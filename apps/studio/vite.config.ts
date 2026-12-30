@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react(), tailwind()],
   build: {
     rolldownOptions: {
+      input: ['index.html', 'examples/runtime/index.html'],
       output: {
         codeSplitting: {
           groups: [

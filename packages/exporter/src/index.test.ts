@@ -58,7 +58,9 @@ describe('exportEffect', () => {
     const title = 'X";\n</script>{weird}'
     const file = exportEffect({ ...project, name: title }, 'react', { trigger: 'error' })
     expect(file.filename).toBe('task-finish.tsx')
-    expect(file.content).toContain('@dopamine-studio/react')
+    expect(file.content).toMatch(/^"use client"\n/)
+    expect(file.content).toContain('import { useEffectPlayer } from "@dopamine-studio/react"\n')
+    expect(file.content).not.toMatch(/;$/m)
     expect(file.content).toContain('playOn("error")')
     expect(file.content).toContain(JSON.stringify(title))
     const fileName = resolve('packages/react/src/__generated_export.tsx')

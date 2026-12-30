@@ -1,0 +1,157 @@
+import { useState } from 'react'
+import { layerSchema, type Layer } from '@dopamine-studio/schema'
+import { useStudio } from '@/project/store'
+
+const choices: Record<string, string[]> = {
+  property: ['scale', 'x', 'y', 'rotate', 'opacity'],
+  easing: ['linear', 'ease-in', 'ease-out', 'ease-in-out'],
+  wave: ['sine', 'triangle', 'square'],
+  shape: ['circle', 'square', 'star'],
+}
+const limits: Record<string, number[]> = {
+  count: [1, 160],
+  speed: [0, 900],
+  spreadDeg: [0, 360],
+  directionDeg: [-360, 360],
+  gravity: [-1000, 2000],
+  size: [1, 24],
+  seed: [0, 2147483647],
+  opacity: [0, 1, 0.01],
+  blur: [0, 100],
+  frequency: [80, 2000],
+  endFrequency: [80, 2000],
+  volume: [0, 0.4, 0.01],
+  from: [-1000000, 1000000],
+  to: [-1000000, 1000000],
+  startMs: [0, 10000],
+  durationMs: [50, 5000],
+}
+function label(key: string) {
+  return (
+    key[0].toUpperCase() +
+    key
+      .slice(1)
+      .replace(/[A-Z]/g, (c) => ' ' + c.toLowerCase())
+      .replace(' ms', ' (ms)')
+      .replace(' deg', ' (°)')
+  )
+}
+export function Field({
+  title,
+  value,
+  save,
+  numeric = false,
+}: {
+  title: string
+  value: string
+  save: (s: string) => boolean
+  numeric?: boolean
+}) {
+  const [draft, set] = useState<string>()
+  const [invalid, error] = useState(false)
+  return (
+    <label className="field">
+      {title}
+      <input
+        aria-label={title}
+        type={numeric ? 'number' : 'text'}
+        value={draft ?? value}
+        onChange={(e) => set(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') e.currentTarget.blur()
+          if (e.key === 'Escape') {
+            set(undefined)
+            error(false)
+          }
+        }}
+        onBlur={() => {
+          if (draft === undefined) return
+          const valid = !!draft.trim() && save(draft.trim())
+          error(!valid)
+          if (valid) set(undefined)
+        }}
+      />
+      {invalid && <span role="alert">Invalid value. Press Esc to reset.</span>}
+    </label>
+  )
+}
+export function Inspector({ layer, change }: { layer: Layer; change: (next: Layer) => void }) {
+  const begin = useStudio((s) => s.begin),
+    commit = useStudio((s) => s.commit)
+  function update(key: string, value: unknown) {
+    const next = { ...layer }
+    if (key in layer) Object.assign(next, { [key]: value })
+    else {
+      next.config = { ...layer.config, [key]: value }
+      if (key === 'property')
+        Object.assign(next.config, {
+          keyframes:
+            value === 'opacity' ? [1, 0.35, 1] : value === 'scale' ? [1, 1.18, 1] : [0, 16, 0],
+        })
+    }
+    const parsed = layerSchema.safeParse(next)
+    if (parsed.success) change(parsed.data)
+    return parsed.success
+  }
+  return (
+    <aside className="inspector">
+      <h3>Inspector</h3>
+      <Field title="Layer name" value={layer.name} save={(v) => update('name', v)} />
+      {Object.entries({
+        startMs: layer.startMs,
+        durationMs: layer.durationMs,
+        ...layer.config,
+      }).map(([key, v]) => {
+        const title = label(key)
+        if (typeof v === 'number') {
+          const [min, max, step = 1] = limits[key]
+          return (
+            <div key={key} className="number">
+              <Field title={title} value={String(v)} numeric save={(s) => update(key, Number(s))} />
+              {max < 100000 && (
+                <input
+                  aria-label={title + ' slider'}
+                  type="range"
+                  min={min}
+                  max={max}
+                  step={step}
+                  value={v}
+                  onPointerDown={begin}
+                  onPointerUp={commit}
+                  onPointerCancel={commit}
+                  onBlur={commit}
+                  onChange={(e) => update(key, e.target.valueAsNumber)}
+                />
+              )}
+            </div>
+          )
+        }
+        if (Array.isArray(v))
+          return (
+            <Field
+              key={key}
+              title={title}
+              value={v.join(', ')}
+              save={(s) =>
+                s.split(',').every((x) => x.trim()) && update(key, s.split(',').map(Number))
+              }
+            />
+          )
+        return (
+          <label key={key} className="field">
+            {title}
+            {key === 'color' ? (
+              <input type="color" value={v} onChange={(e) => update(key, e.target.value)} />
+            ) : (
+              <select value={v} onChange={(e) => update(key, e.target.value)}>
+                {choices[key].map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </select>
+            )}
+          </label>
+        )
+      })}
+    </aside>
+  )
+}

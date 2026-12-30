@@ -1,0 +1,218 @@
+.projects-dialog {
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: min(520px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid #37343f;
+  border-radius: 10px;
+  background: #1b1921;
+  box-shadow: 0 24px 72px #0009;
+  color: #f4f1fa;
+  font:
+    13px/1.5 'Geist Variable',
+    Inter,
+    system-ui,
+    sans-serif;
+}
+
+.projects-dialog::backdrop {
+  background: #0b0911bf;
+}
+
+.projects-dialog button,
+.projects-dialog input {
+  box-sizing: border-box;
+  min-height: 34px;
+  border: 1px solid #3a3744;
+  border-radius: 5px;
+  background: #24212c;
+  color: inherit;
+  font: inherit;
+}
+
+.projects-dialog button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 10px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.projects-dialog button:hover:not(:disabled) {
+  background: #302b3b;
+}
+
+.projects-dialog button:focus-visible,
+.projects-dialog input:focus-visible {
+  outline: 2px solid #ad91ff;
+  outline-offset: 2px;
+}
+
+.projects-dialog button:disabled {
+  cursor: default;
+  opacity: 0.52;
+}
+
+.projects-dialog .projects-dialog__primary {
+  border-color: #9c81ff;
+  background: #7f58f6;
+  color: #fff;
+  font-weight: 600;
+}
+
+.projects-dialog .projects-dialog__primary:hover:not(:disabled) {
+  background: #7349ec;
+}
+
+.projects-dialog .projects-dialog__danger {
+  border-color: #b05468;
+  background: #742d44;
+  color: #fff;
+}
+
+.projects-dialog .projects-dialog__danger:hover:not(:disabled) {
+  background: #902e4c;
+}
+
+.projects-dialog__header,
+.projects-dialog__footer {
+  padding: 12px 18px;
+}
+
+.projects-dialog__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #34303c;
+}
+
+.projects-dialog__header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.projects-dialog__header button {
+  padding: 0 8px;
+  border-color: transparent;
+  background: transparent;
+}
+
+.projects-dialog__body {
+  display: grid;
+  gap: 12px;
+  padding: 16px 18px;
+}
+
+.projects-dialog__body p {
+  margin: 0;
+  color: #bdb6cb;
+}
+
+.projects-dialog__body .projects-dialog__error {
+  color: #ff9eb3;
+}
+
+.projects-dialog__form {
+  display: grid;
+  gap: 5px;
+  padding-bottom: 8px;
+}
+
+.projects-dialog__form label,
+.projects-dialog__list-header h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 620;
+}
+
+.projects-dialog__actions,
+.projects-dialog__list-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.projects-dialog__list-header {
+  justify-content: space-between;
+}
+
+.projects-dialog__actions input {
+  flex: 1;
+  min-width: 0;
+  padding: 0 10px;
+  background: #14121a;
+}
+
+.projects-dialog__actions input::placeholder {
+  color: #a29ab2;
+}
+
+.projects-dialog__list {
+  display: grid;
+  gap: 5px;
+  max-height: 230px;
+  margin: 0;
+  overflow: auto;
+  padding: 3px;
+  list-style: none;
+}
+
+.projects-dialog__list li {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+}
+
+.projects-dialog .projects-dialog__open {
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+.projects-dialog__open span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.projects-dialog__open small {
+  margin-left: auto;
+  color: #bdb6cb;
+  font-size: 11px;
+}
+
+.projects-dialog__open svg {
+  flex: none;
+  color: #ad91ff;
+}
+
+.projects-dialog .projects-dialog__remove {
+  flex: none;
+  padding: 0 8px;
+}
+
+.projects-dialog__confirm {
+  display: grid;
+  gap: 14px;
+}
+
+.projects-dialog__confirm p {
+  overflow-wrap: anywhere;
+}
+
+.projects-dialog__confirm strong {
+  color: #f4f1fa;
+}
+
+.projects-dialog__footer {
+  border-top: 1px solid #34303c;
+  color: #bdb6cb;
+  font-size: 12px;
+}

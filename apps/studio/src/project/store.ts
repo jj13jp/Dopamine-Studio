@@ -197,10 +197,12 @@ export function createStudioStore(database: StudioDatabase) {
         return writes
       },
       toggleFavorite(id) {
-        const { favorites } = get()
-        const saved = !favorites.includes(id)
-        set({ favorites: saved ? [...favorites, id] : favorites.filter((entry) => entry !== id) })
-        void queue(() => database.saveFavorite(id, saved)).catch(() => {
+        void queue(async () => {
+          const { favorites } = get()
+          const saved = !favorites.includes(id)
+          await database.saveFavorite(id, saved)
+          set({ favorites: saved ? [...favorites, id] : favorites.filter((entry) => entry !== id) })
+        }).catch(() => {
           set({ status: 'Could not save favorites' })
         })
       },

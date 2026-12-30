@@ -19,3 +19,5 @@ JSON の取り込みは 1 MB までとし、スキーマバージョンと全フ
 - [Zustand の useStore](https://zustand.docs.pmnd.rs/reference/hooks/use-store.html)
 - [Dexie の TypeScript サポート](https://dexie.org/docs/Typescript)
 - [Dexie のトランザクション](<https://dexie.org/docs/Dexie/Dexie.transaction()>)
+
+お気に入りは保存完了後に表示を切り替える。連続操作は保存キュー内で最新状態から計算する。

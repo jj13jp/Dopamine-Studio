@@ -135,3 +135,12 @@ describe('local persistence', () => {
     expect(store.getState().project).toEqual(project)
   })
 })
+
+it('only shows a favorite change once its IndexedDB transaction commits', async () => {
+  const store = createStudioStore(database)
+  await store.getState().init()
+  store.getState().toggleFavorite('success')
+  expect(store.getState().favorites).toEqual([])
+  await store.getState().flush()
+  expect(store.getState().favorites).toEqual(['success'])
+})

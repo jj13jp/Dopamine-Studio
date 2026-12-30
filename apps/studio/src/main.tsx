@@ -18,11 +18,17 @@ import {
   FolderOpen,
   Activity,
   Grid2X2,
-  Settings,
+  Moon,
+  Sun,
 } from "lucide-react"
 import { useOpen } from "@/actions"
-import { localize, syncPreferencesToDocument, useLanguage } from "@/preferences"
-import { SettingsDialog } from "@/ui/SettingsDialog"
+import {
+  localize,
+  syncPreferencesToDocument,
+  updatePreferences,
+  useLanguage,
+  useTheme,
+} from "@/preferences"
 
 import { useStudio } from "@/project/store"
 import { Gallery } from "@/gallery/Gallery"
@@ -38,8 +44,14 @@ const Editor = lazy(async () => ({ default: (await import("@/editor/Editor")).Ed
 function Shell() {
   const language = useLanguage()
   const t = (en: string, ja: string) => localize(language, en, ja)
-  const [settings, setSettings] = useState(false)
-  const settingsLabel = t("Settings", "設定")
+  const theme = useTheme()
+  const nextTheme = theme === "dark" ? "light" : "dark"
+  const nextLanguage = language === "en" ? "ja" : "en"
+  const languageLabel = t("Switch to Japanese", "英語に切り替える")
+  const themeLabel =
+    nextTheme === "light"
+      ? t("Switch to light mode", "ライトモードに切り替える")
+      : t("Switch to dark mode", "ダークモードに切り替える")
   const reduceLabel = t("Reduce motion", "動きを抑える")
 
   const studio = useRouterState({ select: (s) => s.location.pathname === "/studio" })
@@ -109,23 +121,30 @@ function Shell() {
             </button>
             <button
               type="button"
-              className="icon"
-              title={settingsLabel}
-              aria-label={settingsLabel}
-              aria-haspopup="dialog"
-              onClick={() => setSettings(true)}
+              className="icon language-toggle"
+              title={languageLabel}
+              aria-label={languageLabel}
+              onClick={() => updatePreferences({ language: nextLanguage })}
             >
-              <Settings />
+              <span lang={nextLanguage}>{nextLanguage === "ja" ? "日本語" : "EN"}</span>
             </button>
-            {!studio && (
-              <Button disabled={!ready} onClick={() => open()}>
-                {t("Open Studio", "スタジオを開く")} <ArrowUpRight />
-              </Button>
-            )}
+            <button
+              type="button"
+              className="icon"
+              title={themeLabel}
+              aria-label={themeLabel}
+              onClick={() => updatePreferences({ theme: nextTheme })}
+            >
+              {nextTheme === "light" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+            </button>
           </div>
+          {!studio && (
+            <Button className="studio-cta" disabled={!ready} onClick={() => open()}>
+              {t("Open Studio", "スタジオを開く")} <ArrowUpRight />
+            </Button>
+          )}
         </div>
       </header>
-      {settings && <SettingsDialog onClose={() => setSettings(false)} />}
       {ready ? (
         <Outlet />
       ) : (

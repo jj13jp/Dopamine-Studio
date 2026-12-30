@@ -72,3 +72,11 @@ test('replays the same seeded particle frame at the same timeline position', asy
   expect(first).toBeTruthy()
   expect(await sample()).toBe(first)
 })
+
+test('changing sound cancels the active preview indicator', async ({ page }) => {
+  await page.goto('/')
+  const demo = page.getByLabel('Try effect')
+  await demo.click()
+  await page.getByLabel('Enable sound').click()
+  await expect(demo).toContainText('Try it out', { timeout: 1500 })
+})

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   Bookmark,
   Search,
@@ -30,6 +30,7 @@ function Preview({ project, hero = false }: { project: Project; hero?: boolean }
   const sound = useStudio((s) => s.sound),
     reducedMotion = useStudio((s) => s.reducedMotion)
   const [playing, set] = useState(false)
+  useEffect(() => set(false), [sound, reducedMotion, project])
   const { play, ref } = useEffectPlayer<HTMLButtonElement>(project, {
     sound,
     reducedMotion,

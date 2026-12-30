@@ -1,0 +1,95 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { Project } from '@dopamine-studio/schema'
+import { ExportDialog } from '@/export/ExportDialog'
+
+const project: Project = {
+  schemaVersion: 1,
+  id: 'task-finish',
+  name: 'Task finish',
+  trigger: 'success',
+  effects: [],
+}
+
+beforeEach(() => {
+  if (!HTMLDialogElement.prototype.showModal) {
+    Object.defineProperties(HTMLDialogElement.prototype, {
+      showModal: {
+        configurable: true,
+        value() {
+          this.setAttribute('open', '')
+        },
+      },
+      close: {
+        configurable: true,
+        value() {
+          this.removeAttribute('open')
+        },
+      },
+    })
+  }
+})
+
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  Reflect.deleteProperty(navigator, 'clipboard')
+})
+
+describe('ExportDialog', () => {
+  it('copies the updated context and reports success', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+    render(<ExportDialog project={project} onClose={vi.fn()} />)
+
+    const dialog = screen.getByRole('dialog', { name: 'Export effect' })
+    expect(dialog.hasAttribute('open')).toBe(true)
+    fireEvent.change(screen.getByLabelText('Implementation target'), {
+      target: { value: 'Complete task button' },
+    })
+    fireEvent.change(screen.getByLabelText('Trigger'), { target: { value: 'error' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
+
+    await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/copied/i))
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Complete task button'))
+    expect(writeText).toHaveBeenCalledWith(expect.stringContaining('Only after the action fails'))
+  })
+
+  it('switches formats, offers a JSON download after copy fails and closes with Escape', async () => {
+    const onClose = vi.fn()
+    const writeText = vi.fn().mockRejectedValue(new Error('Clipboard unavailable'))
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText },
+    })
+    const createObjectURL = vi.fn().mockReturnValue('blob:export')
+    const revokeObjectURL = vi.fn()
+    vi.stubGlobal('URL', Object.assign(class extends URL {}, { createObjectURL, revokeObjectURL }))
+    const download = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      expect(this.download).toBe('task-finish.json')
+    })
+
+    render(<ExportDialog project={project} onClose={onClose} />)
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'CSS' }).disabled).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'JSON' }))
+    expect(screen.queryByLabelText('Implementation target')).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
+    await waitFor(() => expect(screen.getByRole('status').textContent).toMatch(/could not copy/i))
+    expect(JSON.parse(writeText.mock.calls[0][0])).toEqual(project)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Download' }))
+    expect(createObjectURL).toHaveBeenCalledWith(expect.any(Blob))
+    expect(download).toHaveBeenCalledOnce()
+    await waitFor(() => expect(revokeObjectURL).toHaveBeenCalledWith('blob:export'))
+
+    fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }))
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+})

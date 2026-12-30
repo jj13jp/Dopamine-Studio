@@ -104,15 +104,8 @@ function Workspace({ project }: { project: Project }) {
           {localize(language, "Export", "書き出し")}
         </Button>
       </div>
-      <p className="narrow">
-        {localize(
-          language,
-          "Preview and export here. Use a wider screen for layers and controls.",
-          "この画面ではプレビューと書き出しができます。レイヤーを編集するには、より幅の広い画面を使用してください。",
-        )}
-      </p>
       <Group orientation="horizontal" className="workspace">
-        <Panel defaultSize="240px" minSize="190px" maxSize="360px" className="side">
+        <Panel defaultSize="240px" minSize="190px" maxSize="360px" className="side layers-panel">
           <Layers
             layers={layers}
             selected={layer?.id}
@@ -121,11 +114,11 @@ function Workspace({ project }: { project: Project }) {
           />
         </Panel>
         <Separator />
-        <Panel minSize="30%">
+        <Panel minSize="30%" className="playback-panel">
           <Playback project={project} select={select} />
         </Panel>
         <Separator />
-        <Panel className="side" defaultSize="288px" minSize="240px" maxSize="400px">
+        <Panel className="side inspector-panel" defaultSize="288px" minSize="240px" maxSize="400px">
           {layer && (
             <Inspector
               layer={layer}

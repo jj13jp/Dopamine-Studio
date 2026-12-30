@@ -106,6 +106,7 @@
 
 .projects-dialog__body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   padding: 16px 18px;
 }
@@ -121,6 +122,7 @@
 
 .projects-dialog__form {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 5px;
   padding-bottom: 8px;
 }
@@ -215,4 +217,24 @@
   border-top: 1px solid light-dark(#e0d7e8, #34303c);
   color: light-dark(#584d67, #bdb6cb);
   font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .projects-dialog__form .projects-dialog__actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .projects-dialog__list-header,
+  .projects-dialog__confirm .projects-dialog__actions {
+    flex-wrap: wrap;
+  }
+  .projects-dialog :is(button, input) {
+    min-height: 44px;
+  }
+  .projects-dialog input {
+    font-size: 16px;
+  }
+  .projects-dialog :is(.projects-dialog__header button, .projects-dialog__remove) {
+    min-width: 44px;
+  }
 }

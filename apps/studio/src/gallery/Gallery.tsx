@@ -175,7 +175,7 @@ export function Gallery() {
             <Search />
             <input
               type="search"
-              placeholder={localize(language, "Search presets…", "プリセットを検索…")}
+              placeholder={localize(language, "Search…", "検索…")}
               aria-label={localize(language, "Search presets", "プリセットを検索")}
               value={query}
               onChange={(e) => search(e.target.value)}

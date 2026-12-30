@@ -137,7 +137,7 @@
   height: 32px;
   padding: 2px;
 }
-.field span {
+.field [role="alert"] {
   color: light-dark(#a62c50, #ff849d);
 }
 .editor input[type="range"] {
@@ -227,33 +227,99 @@
   border-right: 3px solid var(--track);
   cursor: ew-resize;
 }
-.narrow {
-  display: none;
-}
 .empty {
   padding: 42px;
   text-align: center;
 }
 @media (max-width: 820px) {
-  .workspace [data-panel]:has(.side),
-  .workspace .side,
+  .editor .workspace {
+    display: flex;
+    flex-direction: column !important;
+    height: auto !important;
+    overflow: visible;
+  }
+  .editor .workspace > [data-panel] {
+    flex: none !important;
+    width: 100% !important;
+    overflow: visible;
+  }
   .workspace [role="separator"] {
-    display: none !important;
+    display: none;
   }
-  .workspace [data-panel]:has(.playback) {
-    flex: 1 !important;
+  .workspace aside {
+    height: auto;
+    border-top: 1px solid var(--line);
   }
-  .narrow {
-    display: block;
-    padding: 12px;
+  .workspace [data-panel]:has(.playback-panel) {
+    order: -1;
+  }
+  .workspace .playback {
+    grid-template-rows: clamp(200px, 36svh, 270px) auto;
+    height: auto;
+  }
+  .workspace .timeline {
+    max-height: 270px;
+    padding: 12px 16px;
+  }
+  .preview .transport {
+    bottom: 12px;
+    padding: 4px;
+  }
+  .preview [data-slot="button"] {
+    min-height: 44px;
   }
   .bar {
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: 44px 44px minmax(0, 1fr) auto;
+    gap: 6px 8px;
+    padding: 8px 12px;
   }
   .bar .field {
-    width: 60%;
+    grid-column: 1 / 4;
+    min-width: 0;
   }
-  .bar input {
-    width: 65%;
+  .bar .field-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .bar .field [role="alert"] {
+    flex-basis: 100%;
+  }
+  .bar .field input {
+    flex: 1;
+    width: 0;
+  }
+  .bar > [role="status"] {
+    margin-inline: 0;
+    overflow-wrap: anywhere;
+  }
+  .bar > :is(button, select) {
+    min-height: 44px;
+  }
+  .bar > .icon {
+    width: 44px;
+  }
+  .editor :is(input:not([type="range"]), select),
+  .editor .bar input {
+    font-size: 16px;
+  }
+  .layers .layer button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .layerActions button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+@media (pointer: coarse) {
+  .preview .transport > span {
+    display: none;
+  }
+  .editor input[type="range"] {
+    height: 36px;
   }
 }

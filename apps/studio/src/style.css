@@ -475,60 +475,63 @@ dialog::backdrop {
 }
 @media (max-width: 760px) {
   .nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "brand tools" "pages studio";
     height: auto;
-    flex-wrap: wrap;
-    gap: 0;
-    padding-top: 12px;
-  }
-  .brand {
-    font-size: 17px;
-  }
-  .brand svg {
-    width: 26px;
-    margin-right: 6px;
-  }
-  .tools {
-    flex: 1;
-    justify-content: flex-end;
-    gap: 0;
-  }
-  .nav::after {
-    content: "";
-    order: 1;
-    flex-basis: 100%;
+    gap: 4px 8px;
+    padding-top: 6px;
   }
   .nav > .brand {
+    grid-area: brand;
     margin-right: 0;
+    font-size: 16px;
+  }
+  .brand svg {
+    width: 24px;
+    margin-right: 5px;
+    flex: none;
+  }
+  .tools {
+    grid-area: tools;
+    gap: 0;
+    margin-left: 0;
+  }
+  .nav .tools .icon {
+    width: 44px;
+    height: 44px;
   }
   .nav .studio-cta {
-    order: 3;
+    grid-area: studio;
     font-size: 12px;
     padding: 0 9px;
-    height: 34px;
-  }
-  .tools .icon:not(.language-toggle) {
-    width: 29px;
+    height: 44px;
+    justify-self: end;
   }
   .nav .studio-cta svg {
     display: none;
   }
-  nav {
-    order: 2;
-    flex: 1 0 58%;
-    height: 46px;
-    justify-content: center;
-    gap: clamp(12px, 4vw, 40px);
+  .nav nav {
+    grid-area: pages;
+    grid-column: 1 / -1;
+    display: flex;
+    height: 48px;
+    gap: 12px;
+    white-space: nowrap;
+  }
+  .nav:has(.studio-cta) nav {
+    padding-inline-end: 7.25rem;
   }
   .hero {
     height: auto;
     flex-direction: column;
     text-align: center;
-    padding-top: 32px;
+    padding-top: 18px;
   }
   .art {
     position: relative;
     width: 106%;
-    height: 195px;
+    height: clamp(124px, 37vw, 172px);
     right: auto;
   }
   .hero p {
@@ -536,7 +539,8 @@ dialog::backdrop {
     font-size: 15px;
   }
   h1 {
-    font-size: clamp(37px, 10.5vw, 54px);
+    font-size: clamp(29px, 8.2vw, 48px);
+    text-wrap: balance;
   }
   .try {
     padding: 12px 19px;
@@ -550,13 +554,17 @@ dialog::backdrop {
   }
   .search {
     width: 52%;
-    height: 36px;
+    height: 44px;
   }
   .categories button {
     padding: 6px 11px;
     font-size: 12px;
+    min-height: 44px;
+    flex: none;
+    white-space: nowrap;
   }
   .categories {
+    flex-wrap: wrap;
     gap: 6px;
   }
   .steps {
@@ -575,5 +583,18 @@ dialog::backdrop {
   }
   .brand span {
     display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .nav nav svg {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .stage .favorite,
+  article footer .icon {
+    width: 44px;
+    height: 44px;
   }
 }

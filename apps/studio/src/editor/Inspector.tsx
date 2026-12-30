@@ -95,7 +95,7 @@ export function Field({
   const [invalid, error] = useState(false)
   return (
     <label className="field">
-      {title}
+      <span className="field-label">{title}</span>
       <input
         aria-label={title}
         type={numeric ? "number" : "text"}

@@ -1,40 +1,40 @@
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { Braces, Code2, Copy, Download, FileText, X } from 'lucide-react'
-import { basicSetup, EditorView } from 'codemirror'
-import { EditorState, Transaction } from '@codemirror/state'
-import { javascript } from '@codemirror/lang-javascript'
+import { useEffect, useId, useMemo, useRef, useState } from "react"
+import { Braces, Code2, Copy, Download, FileText, X } from "lucide-react"
+import { basicSetup, EditorView } from "codemirror"
+import { EditorState, Transaction } from "@codemirror/state"
+import { javascript } from "@codemirror/lang-javascript"
 import {
   exportEffect,
   supportsCss,
   type ExportFormat,
   type ExportOptions,
-} from '@dopamine-studio/exporter'
-import type { Project } from '@dopamine-studio/schema'
+} from "@dopamine-studio/exporter"
+import type { Project } from "@dopamine-studio/schema"
 
-import '@/export/ExportDialog.css'
+import "@/export/ExportDialog.css"
 
 const formats = [
-  { id: 'markdown', label: 'AI Context', icon: FileText },
-  { id: 'json', label: 'JSON', icon: Braces },
-  { id: 'react', label: 'React', icon: Code2 },
-  { id: 'css', label: 'CSS', icon: Code2 },
+  { id: "markdown", label: "AI Context", icon: FileText },
+  { id: "json", label: "JSON", icon: Braces },
+  { id: "react", label: "React", icon: Code2 },
+  { id: "css", label: "CSS", icon: Code2 },
 ] as const
 
 const previewTheme = EditorView.theme(
   {
-    '&': { height: '100%', backgroundColor: '#111115', color: '#dddbea' },
-    '.cm-content': {
-      paddingTop: '0.65rem',
+    "&": { height: "100%", backgroundColor: "#111115", color: "#dddbea" },
+    ".cm-content": {
+      paddingTop: "0.65rem",
       fontFamily: "'Geist Mono Variable', ui-monospace, monospace",
     },
-    '.cm-scroller': { overflow: 'auto', lineHeight: '1.65', fontSize: '0.75rem' },
-    '.cm-gutters': {
-      border: 'none',
-      backgroundColor: '#111115',
-      color: '#8a869c',
+    ".cm-scroller": { overflow: "auto", lineHeight: "1.65", fontSize: "0.75rem" },
+    ".cm-gutters": {
+      border: "none",
+      backgroundColor: "#111115",
+      color: "#8a869c",
     },
-    '.cm-activeLine, .cm-activeLineGutter': { backgroundColor: '#ffffff07' },
-    '&.cm-focused': { outline: '1px solid #a78bfa', outlineOffset: '-1px' },
+    ".cm-activeLine, .cm-activeLineGutter": { backgroundColor: "#ffffff07" },
+    "&.cm-focused": { outline: "1px solid #a78bfa", outlineOffset: "-1px" },
   },
   { dark: true },
 )
@@ -45,7 +45,7 @@ function CodePreview({ content, format }: { content: string; format: ExportForma
 
   useEffect(() => {
     if (!host.current) return
-    const syntax = format === 'react' ? javascript({ jsx: true, typescript: true }) : []
+    const syntax = format === "react" ? javascript({ jsx: true, typescript: true }) : []
     const editor = new EditorView({
       parent: host.current,
       extensions: [
@@ -53,9 +53,9 @@ function CodePreview({ content, format }: { content: string; format: ExportForma
         EditorState.readOnly.of(true),
         EditorView.editable.of(false),
         EditorView.contentAttributes.of({
-          tabindex: '0',
-          'aria-label': 'Export preview',
-          'aria-readonly': 'true',
+          tabindex: "0",
+          "aria-label": "Export preview",
+          "aria-readonly": "true",
         }),
         previewTheme,
         syntax,
@@ -88,21 +88,21 @@ interface ExportDialogProps {
 export function ExportDialog({ project, onClose }: ExportDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
-  const [format, setFormat] = useState<ExportFormat>('markdown')
+  const [format, setFormat] = useState<ExportFormat>("markdown")
   const [options, setOptions] = useState<ExportOptions>({
-    target: '',
+    target: "",
     trigger: project.trigger,
-    framework: 'react',
-    language: 'en',
+    framework: "react",
+    language: "en",
     runtime: true,
-    detail: 'concise',
+    detail: "concise",
   })
-  const [status, setStatus] = useState('')
+  const [status, setStatus] = useState("")
   const request = useRef(0)
   const cssAvailable = useMemo(() => supportsCss(project), [project])
-  const selectedFormat = format === 'css' && !cssAvailable ? 'markdown' : format
+  const selectedFormat = format === "css" && !cssAvailable ? "markdown" : format
   const file = useMemo(
-    () => exportEffect(project, selectedFormat, selectedFormat === 'markdown' ? options : {}),
+    () => exportEffect(project, selectedFormat, selectedFormat === "markdown" ? options : {}),
     [project, selectedFormat, options],
   )
 
@@ -117,7 +117,7 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
 
   function clearStatus() {
     request.current += 1
-    setStatus('')
+    setStatus("")
   }
 
   function updateOption<Key extends keyof ExportOptions>(key: Key, value: ExportOptions[Key]) {
@@ -127,18 +127,18 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
 
   async function copyOutput() {
     const id = ++request.current
-    setStatus('')
+    setStatus("")
     try {
       await navigator.clipboard.writeText(file.content)
-      if (id === request.current) setStatus('Copied to clipboard.')
+      if (id === request.current) setStatus("Copied to clipboard.")
     } catch {
-      if (id === request.current) setStatus('Could not copy. Download the file to save it.')
+      if (id === request.current) setStatus("Could not copy. Download the file to save it.")
     }
   }
 
   function downloadOutput() {
     clearStatus()
-    const link = document.createElement('a')
+    const link = document.createElement("a")
     const url = URL.createObjectURL(new Blob([file.content], { type: file.mimeType }))
     link.href = url
     link.download = file.filename
@@ -146,7 +146,7 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
     link.click()
     link.remove()
     window.setTimeout(() => URL.revokeObjectURL(url), 0)
-    setStatus('Download started.')
+    setStatus("Download started.")
   }
 
   return (
@@ -180,8 +180,8 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
             key={id}
             type="button"
             aria-pressed={selectedFormat === id}
-            disabled={id === 'css' && !cssAvailable}
-            title={id === 'css' && !cssAvailable ? 'Requires one enabled motion layer' : undefined}
+            disabled={id === "css" && !cssAvailable}
+            title={id === "css" && !cssAvailable ? "Requires one enabled motion layer" : undefined}
             onClick={() => {
               clearStatus()
               setFormat(id)
@@ -194,7 +194,7 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
       </div>
 
       <div className="ds-export-body">
-        {selectedFormat === 'markdown' && (
+        {selectedFormat === "markdown" && (
           <div className="ds-export-settings" role="group" aria-label="AI context settings">
             <label className="ds-export-target">
               Implementation target
@@ -202,7 +202,7 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
                 value={options.target}
                 maxLength={240}
                 placeholder="e.g. Complete task button"
-                onChange={(event) => updateOption('target', event.target.value)}
+                onChange={(event) => updateOption("target", event.target.value)}
               />
             </label>
             <label>
@@ -210,7 +210,7 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
               <select
                 value={options.trigger}
                 onChange={(event) =>
-                  updateOption('trigger', event.target.value as Project['trigger'])
+                  updateOption("trigger", event.target.value as Project["trigger"])
                 }
               >
                 <option value="click">Click</option>
@@ -223,7 +223,7 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
               <select
                 value={options.framework}
                 onChange={(event) =>
-                  updateOption('framework', event.target.value as ExportOptions['framework'])
+                  updateOption("framework", event.target.value as ExportOptions["framework"])
                 }
               >
                 <option value="react">React</option>
@@ -235,7 +235,7 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
               <select
                 value={options.language}
                 onChange={(event) =>
-                  updateOption('language', event.target.value as ExportOptions['language'])
+                  updateOption("language", event.target.value as ExportOptions["language"])
                 }
               >
                 <option value="en">English</option>
@@ -247,7 +247,7 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
               <select
                 value={options.detail}
                 onChange={(event) =>
-                  updateOption('detail', event.target.value as ExportOptions['detail'])
+                  updateOption("detail", event.target.value as ExportOptions["detail"])
                 }
               >
                 <option value="concise">Concise</option>
@@ -258,7 +258,7 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
               <input
                 type="checkbox"
                 checked={options.runtime}
-                onChange={(event) => updateOption('runtime', event.target.checked)}
+                onChange={(event) => updateOption("runtime", event.target.checked)}
               />
               Use Dopamine Runtime
             </label>

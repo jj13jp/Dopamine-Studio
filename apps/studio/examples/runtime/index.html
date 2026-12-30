@@ -1,40 +1,40 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>Dopamine Runtime · Save feedback</title>
     <style>
-      body {
-        display: grid;
-        min-height: 96vh;
-        place-items: center;
-        background: #111117;
-        color: #eee;
-        font: 16px system-ui;
-      }
-      main {
-        display: grid;
-        gap: 1rem;
-        padding: 2rem;
-        text-align: center;
-      }
-      button {
-        font: inherit;
-        background: #7a51ed;
-        color: white;
-        border: 0;
-        border-radius: 8px;
-        padding: 1rem 3rem;
-        cursor: pointer;
-      }
+    body {
+      display: grid;
+      min-height: 96vh;
+      place-items: center;
+      background: #111117;
+      color: #eee;
+      font: 16px system-ui;
+    }
+    main {
+      display: grid;
+      gap: 1rem;
+      padding: 2rem;
+      text-align: center;
+    }
+    button {
+      font: inherit;
+      background: #7a51ed;
+      color: white;
+      border: 0;
+      border-radius: 8px;
+      padding: 1rem 3rem;
+      cursor: pointer;
+    }
     </style>
   </head>
   <body>
     <main>
       <h1>Save feedback</h1>
-      <label><input id="fail" type="checkbox" /> Simulate failure</label>
-      <button>Save</button>
+      <label><input id="fail" type="checkbox"> Simulate failure</label>
+      <button type="button">Save</button>
       <output role="status">Ready</output>
     </main>
     <script type="module" src="/examples/runtime/main.ts"></script>

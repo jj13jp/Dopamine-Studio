@@ -10,4 +10,4 @@
 
 ## ツール互換性
 
-Accepted。初期インストールの TypeScript 7.1.2 は typescript-eslint 8.79.0 の peer 範囲 (>=4.8.4 <6.1.0) 外。lint の除外より TypeScript 6.0.3 への固定を選択。pnpm peers check で解消を確認。7 系の機能は対応後に再検討。
+初期構築時は typescript-eslint 8.79.0 との互換性のため TypeScript 6.0.3 を採用した。Biome への移行でこの制約は解消した。コンパイラの更新は整形・静的解析の移行と分け、今回はバージョンを維持する。

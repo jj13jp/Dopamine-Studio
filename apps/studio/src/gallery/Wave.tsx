@@ -1,11 +1,11 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef } from "react"
 // Sample a twisted ribbon in depth, with a sparse halo of free particles.
 export function Wave() {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     const canvas = ref.current!
     function draw() {
-      const ctx = canvas.getContext('2d')
+      const ctx = canvas.getContext("2d")
       if (!ctx) return
       const w = canvas.clientWidth,
         h = canvas.clientHeight,
@@ -13,9 +13,12 @@ export function Wave() {
       canvas.width = w * dpr
       canvas.height = h * dpr
       ctx.scale((w * dpr) / 800, (h * dpr) / 380)
-      ctx.globalCompositeOperation = 'lighter'
+      ctx.globalCompositeOperation = "lighter"
       let seed = 1234
-      const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+      const rand = () => {
+        seed = (seed * 16807) % 2147483647
+        return seed / 2147483647
+      }
       for (let i = 0; i < 260; i++) {
         const x = i / 260
         for (let j = 0; j < 85; j++) {

@@ -1,5 +1,5 @@
-import { StrictMode, useEffect, useState, lazy, Suspense } from 'react'
-import { createRoot } from 'react-dom/client'
+import { StrictMode, useEffect, useState, lazy, Suspense } from "react"
+import { createRoot } from "react-dom/client"
 import {
   createRootRoute,
   createRoute,
@@ -10,23 +10,23 @@ import {
   useNavigate,
   useRouterState,
   createHashHistory,
-} from '@tanstack/react-router'
-import { Volume2, VolumeX, ArrowUpRight, FolderOpen, Activity, Grid2X2 } from 'lucide-react'
-import { useOpen } from '@/actions'
+} from "@tanstack/react-router"
+import { Volume2, VolumeX, ArrowUpRight, FolderOpen, Activity, Grid2X2 } from "lucide-react"
+import { useOpen } from "@/actions"
 
-import { useStudio } from '@/project/store'
-import { Gallery } from '@/gallery/Gallery'
-import { Button } from '@/ui/Button'
-import '@fontsource-variable/geist'
-import '@fontsource-variable/geist-mono'
-import '@/style.css'
+import { useStudio } from "@/project/store"
+import { Gallery } from "@/gallery/Gallery"
+import { Button } from "@/ui/Button"
+import "@fontsource-variable/geist"
+import "@fontsource-variable/geist-mono"
+import "@/style.css"
 
 const Projects = lazy(async () => ({
-  default: (await import('@/project/ProjectsDialog')).ProjectsDialog,
+  default: (await import("@/project/ProjectsDialog")).ProjectsDialog,
 }))
-const Editor = lazy(async () => ({ default: (await import('@/editor/Editor')).Editor }))
+const Editor = lazy(async () => ({ default: (await import("@/editor/Editor")).Editor }))
 function Shell() {
-  const studio = useRouterState({ select: (s) => s.location.pathname === '/studio' })
+  const studio = useRouterState({ select: (s) => s.location.pathname === "/studio" })
   const [projects, setProjects] = useState(false)
   const init = useStudio((s) => s.init),
     ready = useStudio((s) => s.ready)
@@ -60,17 +60,18 @@ function Shell() {
             Dopamine <span>Studio</span>
           </Link>
           <nav>
-            <Link className={!studio ? 'active' : ''} to="/">
+            <Link className={!studio ? "active" : ""} to="/">
               <Grid2X2 />
               Presets
             </Link>
-            <button disabled={!ready} onClick={() => setProjects(true)}>
+            <button type="button" disabled={!ready} onClick={() => setProjects(true)}>
               <FolderOpen />
               Projects
             </button>
           </nav>
           <div className="tools">
             <button
+              type="button"
               className="icon"
               title="Reduce motion"
               aria-label="Reduce motion"
@@ -80,9 +81,10 @@ function Shell() {
               <Activity />
             </button>
             <button
+              type="button"
               className="icon"
-              title={sound ? 'Mute sound' : 'Enable sound'}
-              aria-label={sound ? 'Mute sound' : 'Enable sound'}
+              title={sound ? "Mute sound" : "Enable sound"}
+              aria-label={sound ? "Mute sound" : "Enable sound"}
               aria-pressed={sound}
               onClick={toggleSound}
             >
@@ -102,7 +104,7 @@ function Shell() {
           <Projects
             onOpen={() => {
               setProjects(false)
-              void navigate({ to: '/studio' })
+              void navigate({ to: "/studio" })
             }}
             onClose={() => setProjects(false)}
           />
@@ -115,10 +117,10 @@ const root = createRootRoute({ component: Shell })
 const router = createRouter({
   history: createHashHistory(),
   routeTree: root.addChildren([
-    createRoute({ getParentRoute: () => root, path: '/', component: Gallery }),
+    createRoute({ getParentRoute: () => root, path: "/", component: Gallery }),
     createRoute({
       getParentRoute: () => root,
-      path: '/studio',
+      path: "/studio",
       component: () => (
         <Suspense fallback="Loading studio…">
           <Editor />
@@ -127,7 +129,7 @@ const router = createRouter({
     }),
   ]),
 })
-createRoot(document.getElementById('root')!).render(
+createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <RouterProvider router={router} />
   </StrictMode>,

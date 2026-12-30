@@ -2,11 +2,11 @@ import {
   createEffectPlayer,
   type EffectPlayer,
   type EffectPlayerOptions,
-} from '@dopamine-studio/runtime'
-import type { Project } from '@dopamine-studio/schema'
-import { useCallback, useLayoutEffect, useRef, type RefCallback } from 'react'
+} from "@dopamine-studio/runtime"
+import type { Project } from "@dopamine-studio/schema"
+import { useCallback, useLayoutEffect, useRef, type RefCallback } from "react"
 
-type Options = Omit<EffectPlayerOptions, 'effect' | 'target'>
+type Options = Omit<EffectPlayerOptions, "effect" | "target">
 
 export function useEffectPlayer<T extends HTMLElement = HTMLElement>(
   effect: Project,

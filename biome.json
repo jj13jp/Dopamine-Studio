@@ -1,0 +1,68 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    "includes": ["**", "!!pnpm-lock.yaml"]
+  },
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "jsxQuoteStyle": "double",
+      "semicolons": "asNeeded"
+    }
+  },
+  "css": {
+    "linter": { "enabled": false }
+  },
+  "html": {
+    "formatter": { "enabled": true }
+  },
+  "linter": {
+    "rules": {
+      "style": {
+        "noNonNullAssertion": "off",
+        "useTemplate": "off",
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "patterns": [{ "group": ["./**", "../**", "~/**", "@dopamine-studio/*/**"] }]
+          }
+        }
+      }
+    }
+  },
+  "assist": {
+    "enabled": false
+  },
+  "overrides": [
+    {
+      "includes": ["apps/studio/examples/runtime/index.html"],
+      "linter": { "rules": { "a11y": { "noRedundantRoles": "off" } } }
+    },
+    {
+      "includes": ["apps/studio/src/editor/Inspector.tsx"],
+      "linter": { "rules": { "a11y": { "noLabelWithoutControl": "off" } } }
+    },
+    {
+      "includes": ["apps/studio/src/export/ExportDialog.tsx"],
+      "linter": { "rules": { "a11y": { "useSemanticElements": "off" } } }
+    },
+    {
+      "includes": ["apps/studio/src/gallery/Wave.tsx"],
+      "linter": { "rules": { "a11y": { "noAriaHiddenOnFocusable": "off" } } }
+    },
+    {
+      "includes": ["apps/studio/src/project/ProjectsDialog.tsx"],
+      "linter": { "rules": { "a11y": { "noAutofocus": "off" } } }
+    }
+  ]
+}

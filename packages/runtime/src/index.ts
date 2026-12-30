@@ -1,5 +1,5 @@
-import { duration, projectSchema, type Layer, type Project } from '@dopamine-studio/schema'
-import { cubicBezier, interpolate } from 'motion'
+import { duration, projectSchema, type Layer, type Project } from "@dopamine-studio/schema"
+import { cubicBezier, interpolate } from "motion"
 
 export interface EffectPlayerOptions {
   target: HTMLElement
@@ -17,18 +17,18 @@ export interface EffectPlayer {
   seek(ms: number): void
 }
 
-type Motion = Extract<Layer, { type: 'motion' }>
-type Particles = Extract<Layer, { type: 'particles' }>
-type Sound = Extract<Layer, { type: 'sound' }>
+type Motion = Extract<Layer, { type: "motion" }>
+type Particles = Extract<Layer, { type: "particles" }>
+type Sound = Extract<Layer, { type: "sound" }>
 type Browser = Window & typeof globalThis
 type Particle = { vx: number; vy: number; radius: number }
 
 const easing = {
   linear: (progress: number) => progress,
-  'ease-in': cubicBezier(0.42, 0, 1, 1),
-  'ease-out': cubicBezier(0, 0, 0.58, 1),
-  'ease-in-out': cubicBezier(0.42, 0, 0.58, 1),
-} satisfies Record<Motion['config']['easing'], (progress: number) => number>
+  "ease-in": cubicBezier(0.42, 0, 1, 1),
+  "ease-out": cubicBezier(0, 0, 0.58, 1),
+  "ease-in-out": cubicBezier(0.42, 0, 0.58, 1),
+} satisfies Record<Motion["config"]["easing"], (progress: number) => number>
 
 function createMotionSampler(layer: Motion) {
   const { keyframes, easing: curve } = layer.config
@@ -39,7 +39,7 @@ function createMotionSampler(layer: Motion) {
   )
 }
 
-function createBurst({ count, directionDeg, seed, size, speed, spreadDeg }: Particles['config']) {
+function createBurst({ count, directionDeg, seed, size, speed, spreadDeg }: Particles["config"]) {
   // A 32-bit LCG gives the same particle parameters for every playback and seek.
   let state = seed
   const random = () => {
@@ -69,17 +69,17 @@ const star = Array.from({ length: 10 }, (_, point) => {
 
 function drawParticle(
   context: CanvasRenderingContext2D,
-  shape: Particles['config']['shape'],
+  shape: Particles["config"]["shape"],
   x: number,
   y: number,
   radius: number,
 ) {
-  if (shape === 'square') {
+  if (shape === "square") {
     context.fillRect(x - radius, y - radius, radius * 2, radius * 2)
     return
   }
   context.beginPath()
-  if (shape === 'circle') context.arc(x, y, radius, 0, 2 * Math.PI)
+  if (shape === "circle") context.arc(x, y, radius, 0, 2 * Math.PI)
   else {
     star.forEach(([dx, dy], point) => {
       if (point === 0) context.moveTo(x + dx * radius, y + dy * radius)
@@ -91,7 +91,7 @@ function drawParticle(
 }
 
 type BurstFrame = {
-  config: Particles['config']
+  config: Particles["config"]
   age: number
   progress: number
   particles: Particle[]
@@ -114,11 +114,11 @@ function createParticleCanvas(target: HTMLElement, browser: Browser) {
     }
     if (context === null) return
     if (!canvas) {
-      const element = target.ownerDocument.createElement('canvas')
-      element.setAttribute('aria-hidden', 'true')
+      const element = target.ownerDocument.createElement("canvas")
+      element.setAttribute("aria-hidden", "true")
       element.style.cssText =
-        'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483647'
-      context = element.getContext('2d')
+        "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483647"
+      context = element.getContext("2d")
       if (!context) return
       canvas = element
       const parent = target.ownerDocument.body ?? target.ownerDocument.documentElement
@@ -177,11 +177,11 @@ function createStyleWriter(style: CSSStyleDeclaration) {
 }
 
 function createCounterWriter(target: HTMLElement) {
-  const counter = target.matches('[data-counter]') ? target : target.querySelector('[data-counter]')
+  const counter = target.matches("[data-counter]") ? target : target.querySelector("[data-counter]")
   const text = Array.from(counter?.childNodes ?? []).find(
     (node): node is Text => node.nodeType === 3,
   )
-  const original = text?.data ?? ''
+  const original = text?.data ?? ""
   let generated: Text | undefined
   return function set(value?: number) {
     if (!counter) return
@@ -204,24 +204,24 @@ function createCounterWriter(target: HTMLElement) {
 function createVisuals(target: HTMLElement, browser: Browser, layers: Layer[]) {
   const motion = new Map(
     layers
-      .filter((layer) => layer.type === 'motion')
+      .filter((layer) => layer.type === "motion")
       .map((layer) => [layer.id, createMotionSampler(layer)]),
   )
   const particles = new Map(
     layers
-      .filter((layer) => layer.type === 'particles')
+      .filter((layer) => layer.type === "particles")
       .map((layer) => [layer.id, createBurst(layer.config)]),
   )
   const canvas = createParticleCanvas(target, browser)
   const setStyle = createStyleWriter(target.style)
   const setCounter = createCounterWriter(target)
-  const baseTransform = motion.size ? browser.getComputedStyle(target).transform : ''
-  const baseShadow = layers.some((layer) => layer.type === 'glow')
+  const baseTransform = motion.size ? browser.getComputedStyle(target).transform : ""
+  const baseShadow = layers.some((layer) => layer.type === "glow")
     ? browser.getComputedStyle(target).boxShadow
-    : ''
+    : ""
 
   function render(ms: number, reduced: boolean) {
-    const values: Partial<Record<Motion['config']['property'], number>> = {}
+    const values: Partial<Record<Motion["config"]["property"], number>> = {}
     const bursts: BurstFrame[] = []
     let glow: string | undefined
     let count: number | undefined
@@ -230,50 +230,50 @@ function createVisuals(target: HTMLElement, browser: Browser, layers: Layer[]) {
     for (const layer of layers) {
       const elapsed = ms - layer.startMs
       const end = layer.startMs + layer.durationMs
-      if (layer.type === 'counter' && end <= ms && end >= finishedAt) {
+      if (layer.type === "counter" && end <= ms && end >= finishedAt) {
         finishedCount = layer.config.to
         finishedAt = end
       }
       if (elapsed < 0 || elapsed >= layer.durationMs) continue
       const progress = elapsed / layer.durationMs
-      if (layer.type === 'counter') {
+      if (layer.type === "counter") {
         const { from, to } = layer.config
         count = reduced ? to : Math.round(from + (to - from) * progress)
       } else if (!reduced) {
-        if (layer.type === 'motion')
+        if (layer.type === "motion")
           values[layer.config.property] = motion.get(layer.id)?.(progress)
-        if (layer.type === 'particles') {
+        if (layer.type === "particles") {
           const burst = particles.get(layer.id)
           if (burst)
             bursts.push({ config: layer.config, age: elapsed / 1000, progress, particles: burst })
         }
-        if (layer.type === 'glow') {
+        if (layer.type === "glow") {
           const { color, blur, opacity } = layer.config
           const alpha = Math.round(Math.sin(progress * Math.PI) * opacity * 255)
-          glow = `0 0 ${blur}px ${color}${alpha.toString(16).padStart(2, '0')}`
+          glow = `0 0 ${blur}px ${color}${alpha.toString(16).padStart(2, "0")}`
         }
       }
     }
     const { x, y, rotate, scale, opacity } = values
     const transforms = [
-      x !== undefined || y !== undefined ? `translate(${x ?? 0}px, ${y ?? 0}px)` : '',
-      rotate !== undefined ? `rotate(${rotate}deg)` : '',
-      scale !== undefined ? `scale(${scale})` : '',
+      x !== undefined || y !== undefined ? `translate(${x ?? 0}px, ${y ?? 0}px)` : "",
+      rotate !== undefined ? `rotate(${rotate}deg)` : "",
+      scale !== undefined ? `scale(${scale})` : "",
     ].filter(Boolean)
-    if (transforms.length && baseTransform && baseTransform !== 'none')
+    if (transforms.length && baseTransform && baseTransform !== "none")
       transforms.unshift(baseTransform)
-    if (glow && baseShadow && baseShadow !== 'none') glow = `${baseShadow}, ${glow}`
-    setStyle('transform', transforms.join(' ') || undefined)
-    setStyle('opacity', opacity === undefined ? undefined : String(opacity))
-    setStyle('box-shadow', glow)
+    if (glow && baseShadow && baseShadow !== "none") glow = `${baseShadow}, ${glow}`
+    setStyle("transform", transforms.join(" ") || undefined)
+    setStyle("opacity", opacity === undefined ? undefined : String(opacity))
+    setStyle("box-shadow", glow)
     setCounter(count ?? finishedCount)
     canvas.draw(bursts)
   }
 
   function clear() {
-    setStyle('transform')
-    setStyle('opacity')
-    setStyle('box-shadow')
+    setStyle("transform")
+    setStyle("opacity")
+    setStyle("box-shadow")
     canvas.clear()
   }
 
@@ -345,7 +345,7 @@ export function createEffectPlayer(options: EffectPlayerOptions): EffectPlayer {
   const effect = projectSchema.parse(options.effect)
   const layers = effect.effects.filter((layer) => layer.enabled)
   const sounds = layers
-    .filter((layer) => layer.type === 'sound')
+    .filter((layer) => layer.type === "sound")
     .filter(({ config }) => config.volume > 0)
   const gainScale = gainScaleFor(sounds)
   const endMs = duration(effect)
@@ -373,7 +373,7 @@ export function createEffectPlayer(options: EffectPlayerOptions): EffectPlayer {
     cancel()
     if (disposed || !browser || !attached()) return
     const visuals = createVisuals(target, browser, layers)
-    const preference = browser.matchMedia?.('(prefers-reduced-motion: reduce)')
+    const preference = browser.matchMedia?.("(prefers-reduced-motion: reduce)")
     const observer = new browser.MutationObserver(() => {
       if (!attached()) cancel()
     })
@@ -386,7 +386,7 @@ export function createEffectPlayer(options: EffectPlayerOptions): EffectPlayer {
     ) {
       observer.observe(root, observation)
     }
-    preference?.addEventListener('change', updatePreference)
+    preference?.addEventListener("change", updatePreference)
     let stopSound: (() => void) | undefined
     let position = 0
     const run: Run = {
@@ -403,7 +403,7 @@ export function createEffectPlayer(options: EffectPlayerOptions): EffectPlayer {
       },
       clear() {
         observer.disconnect()
-        preference?.removeEventListener('change', updatePreference)
+        preference?.removeEventListener("change", updatePreference)
         stopSound?.()
         visuals.clear()
       },
@@ -432,11 +432,11 @@ export function createEffectPlayer(options: EffectPlayerOptions): EffectPlayer {
       audibleRuns.get(view)?.()
       audibleRuns.set(view, stopAudio)
       const schedule = () => {
-        if (audibleRuns.get(view) !== stopAudio || context.state !== 'running') return
+        if (audibleRuns.get(view) !== stopAudio || context.state !== "running") return
         const elapsed = view.performance.now() - started
         for (const layer of sounds) scheduleSound(context, layer, elapsed, gainScale, stops)
       }
-      if (context.state === 'running') schedule()
+      if (context.state === "running") schedule()
       else void context.resume().then(schedule).catch(stopAudio)
     } catch {
       // A missing or unavailable audio device must leave visual feedback usable.
@@ -486,7 +486,7 @@ export function createEffectPlayer(options: EffectPlayerOptions): EffectPlayer {
     dispose() {
       disposed = true
       cancel()
-      if (audio && audio.state !== 'closed') void audio.close().catch(() => {})
+      if (audio && audio.state !== "closed") void audio.close().catch(() => {})
       audio = undefined
     },
   }

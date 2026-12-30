@@ -1,7 +1,7 @@
-import { useStore } from 'zustand'
-import { createStore } from 'zustand/vanilla'
-import { projectSchema, type Project } from '@dopamine-studio/schema'
-import { studioDatabase, type StudioDatabase } from '@/project/database'
+import { useStore } from "zustand"
+import { createStore } from "zustand/vanilla"
+import { projectSchema, type Project } from "@dopamine-studio/schema"
+import { studioDatabase, type StudioDatabase } from "@/project/database"
 
 const historyLimit = 60
 
@@ -50,13 +50,13 @@ export function createStudioStore(database: StudioDatabase) {
 
     function persist(project: Project) {
       const revision = ++saveRevision
-      set({ status: 'Saving…' })
+      set({ status: "Saving…" })
       void queue(() => database.saveProject(project)).then(
         () => {
-          if (revision === saveRevision) set({ status: 'Saved locally' })
+          if (revision === saveRevision) set({ status: "Saved locally" })
         },
         () => {
-          if (revision === saveRevision) set({ status: 'Could not save locally' })
+          if (revision === saveRevision) set({ status: "Could not save locally" })
         },
       )
     }
@@ -77,7 +77,7 @@ export function createStudioStore(database: StudioDatabase) {
       gestureStart = null
     }
 
-    function togglePreference(preference: 'sound' | 'reducedMotion') {
+    function togglePreference(preference: "sound" | "reducedMotion") {
       if (!get().ready) {
         void get()
           .init()
@@ -87,7 +87,7 @@ export function createStudioStore(database: StudioDatabase) {
       const value = !get()[preference]
       set({ [preference]: value })
       void queue(() => database.savePreference(preference, value)).catch(() => {
-        set({ status: 'Could not save preferences' })
+        set({ status: "Could not save preferences" })
       })
     }
 
@@ -98,7 +98,7 @@ export function createStudioStore(database: StudioDatabase) {
       favorites: [],
       sound: false,
       reducedMotion: false,
-      status: 'Loading local data…',
+      status: "Loading local data…",
       ready: false,
       init() {
         restoring ??= database.restore().then(
@@ -106,9 +106,9 @@ export function createStudioStore(database: StudioDatabase) {
             set({
               ...restored,
               ready: true,
-              status: restored.project ? 'Saved locally' : 'Local storage',
+              status: restored.project ? "Saved locally" : "Local storage",
             }),
-          () => set({ ready: true, status: 'Could not load local data' }),
+          () => set({ ready: true, status: "Could not load local data" }),
         )
         return restoring
       },
@@ -116,7 +116,7 @@ export function createStudioStore(database: StudioDatabase) {
         if (deleting.has(project.id)) return
         const parsed = projectSchema.safeParse(project)
         if (!parsed.success) {
-          set({ status: 'Invalid project' })
+          set({ status: "Invalid project" })
           return
         }
         get().commit()
@@ -187,7 +187,7 @@ export function createStudioStore(database: StudioDatabase) {
           await queue(() => database.removeProject(id))
           if (get().project?.id === id) {
             clearHistory()
-            set({ project: null, canUndo: false, canRedo: false, status: 'Local storage' })
+            set({ project: null, canUndo: false, canRedo: false, status: "Local storage" })
           }
         } finally {
           deleting.delete(id)
@@ -203,11 +203,11 @@ export function createStudioStore(database: StudioDatabase) {
           await database.saveFavorite(id, saved)
           set({ favorites: saved ? [...favorites, id] : favorites.filter((entry) => entry !== id) })
         }).catch(() => {
-          set({ status: 'Could not save favorites' })
+          set({ status: "Could not save favorites" })
         })
       },
-      toggleSound: () => togglePreference('sound'),
-      toggleMotion: () => togglePreference('reducedMotion'),
+      toggleSound: () => togglePreference("sound"),
+      toggleMotion: () => togglePreference("reducedMotion"),
     }
   })
 }

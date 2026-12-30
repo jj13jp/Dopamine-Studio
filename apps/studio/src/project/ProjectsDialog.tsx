@@ -1,17 +1,17 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { FolderOpen, Plus, Trash2, Upload, X } from 'lucide-react'
-import { projectSchema, type Project } from '@dopamine-studio/schema'
-import { studioDatabase, type ProjectRecord } from '@/project/database'
-import { importProject } from '@/project/import'
-import { useStudio } from '@/project/store'
-import '@/project/projects.css'
+import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from "react"
+import { FolderOpen, Plus, Trash2, Upload, X } from "lucide-react"
+import { projectSchema, type Project } from "@dopamine-studio/schema"
+import { studioDatabase, type ProjectRecord } from "@/project/database"
+import { importProject } from "@/project/import"
+import { useStudio } from "@/project/store"
+import "@/project/projects.css"
 
 interface ProjectsDialogProps {
   onClose(): void
   onOpen(): void
 }
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium' })
+const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: "medium" })
 
 export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
   const headingId = useId()
@@ -19,8 +19,8 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
   const [projects, setProjects] = useState<ProjectRecord[] | null>()
-  const [name, setName] = useState('')
-  const [error, setError] = useState('')
+  const [name, setName] = useState("")
+  const [error, setError] = useState("")
   const [deleting, setDeleting] = useState<ProjectRecord | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -47,7 +47,7 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
         () => {
           if (active) {
             setProjects(null)
-            setError('Could not load saved projects.')
+            setError("Could not load saved projects.")
           }
         },
       )
@@ -69,7 +69,7 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
       schemaVersion: 1,
       id: crypto.randomUUID(),
       name: trimmed,
-      trigger: 'click',
+      trigger: "click",
       effects: [],
     })
   }
@@ -77,15 +77,15 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
   async function importFile(event: ChangeEvent<HTMLInputElement>) {
     const input = event.currentTarget
     const file = input.files?.[0]
-    input.value = ''
+    input.value = ""
     if (!file) return
 
     setBusy(true)
-    setError('')
+    setError("")
     try {
       openProject(await importProject(file))
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Could not read the JSON file.')
+      setError(cause instanceof Error ? cause.message : "Could not read the JSON file.")
     } finally {
       setBusy(false)
     }
@@ -93,13 +93,13 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
 
   async function deleteProject(record: ProjectRecord) {
     setBusy(true)
-    setError('')
+    setError("")
     try {
       await remove(record.id)
       setProjects((list) => list?.filter(({ id }) => id !== record.id) ?? [])
       setDeleting(null)
     } catch {
-      setError('Could not delete the project.')
+      setError("Could not delete the project.")
     } finally {
       setBusy(false)
     }
@@ -194,13 +194,13 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
                       onClick={() => {
                         const parsed = projectSchema.safeParse(record.project)
                         if (parsed.success) openProject(parsed.data)
-                        else setError('This saved project uses an unsupported format.')
+                        else setError("This saved project uses an unsupported format.")
                       }}
                     >
                       <FolderOpen size={16} aria-hidden="true" />
                       <span>{record.project.name}</span>
                       <small>
-                        {record.id === activeId ? 'Open' : dateFormat.format(record.updatedAt)}
+                        {record.id === activeId ? "Open" : dateFormat.format(record.updatedAt)}
                       </small>
                     </button>
                     <button
@@ -209,7 +209,7 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
                       aria-label={`Delete ${record.project.name}`}
                       disabled={busy}
                       onClick={() => {
-                        setError('')
+                        setError("")
                         setDeleting(record)
                       }}
                     >

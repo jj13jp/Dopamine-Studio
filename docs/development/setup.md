@@ -9,3 +9,10 @@
 - `pnpm --filter studio storybook` でプレビュー対象と Inspector を単独で検証。Storybook の環境変数設定は POSIX シェル用。Windows では PowerShell で `$env:STORYBOOK_DISABLE_TELEMETRY='1'` を指定し `pnpm --filter studio exec storybook dev --port 6006` も利用できる。
 - 静的配信の候補は Cloudflare Pages。ビルドは `pnpm build`、公開対象は `apps/studio/dist`。ハッシュルーティングを使用。GitHub に公開した場合だけ VITE_REPOSITORY_URL にリポジトリの HTTPS URL を渡す。機密情報は指定しない。
 - GitHub Actions は [.github/workflows/quality.yml](../../.github/workflows/quality.yml) を参照。失敗時には Playwright の trace.zip を取得し `pnpm exec playwright show-trace <path>` で調査する。
+
+## Biome の受け入れ条件
+
+- 設定はルートの [biome.json](../../biome.json) に集約する。整形は `pnpm format`、書き込みを伴わない検査は `pnpm check` と `pnpm lint`。CI でも同じコマンドを使う。
+- JS / TS の文字列と JSX 属性はダブルクォート。セミコロンは自動挿入で構文が変わる場合だけ残す。書き出す React コードにもこの方針を適用する。
+- アプリの内部参照には `@/` を使う。相対パス、旧 `~/`、ワークスペースの非公開パスは Lint で検出する。
+- CSS は整形のみ。既存のダイアログのフォーカス制御、ARIA 属性、ラベルに関する Lint の例外は `biome.json` の対象ファイルに限定している。

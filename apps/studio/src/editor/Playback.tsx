@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type PointerEvent } from 'react'
-import { Play, Square } from 'lucide-react'
-import { useEffectPlayer } from '@dopamine-studio/react'
-import { duration, type Layer, type Project } from '@dopamine-studio/schema'
-import { useStudio } from '@/project/store'
-import { Target, theme } from '@/gallery/Target'
-import { Button } from '@/ui/Button'
+import { useEffect, useRef, useState, type PointerEvent } from "react"
+import { Play, Square } from "lucide-react"
+import { useEffectPlayer } from "@dopamine-studio/react"
+import { duration, type Layer, type Project } from "@dopamine-studio/schema"
+import { useStudio } from "@/project/store"
+import { Target, theme } from "@/gallery/Target"
+import { Button } from "@/ui/Button"
 function Track({
   layer,
   span,
@@ -46,11 +46,12 @@ function Track({
     else change({ ...layer, startMs: Math.min(10000, Math.max(0, from.layer.startMs + d)) })
   }
   return (
-    <div className={'track ' + layer.type}>
+    <div className={"track " + layer.type}>
       <button
+        type="button"
         style={{
-          left: (layer.startMs / span) * 100 + '%',
-          width: (layer.durationMs / span) * 100 + '%',
+          left: (layer.startMs / span) * 100 + "%",
+          width: (layer.durationMs / span) * 100 + "%",
           opacity: layer.enabled ? 1 : 0.4,
         }}
         onClick={select}
@@ -81,7 +82,7 @@ export function Playback({ project, select }: { project: Project; select: (id: s
   )
   function progress(ms: number) {
     if (cursor.current) cursor.current.value = String(ms)
-    if (time.current) time.current.value = Math.round(ms) + ' ms'
+    if (time.current) time.current.value = Math.round(ms) + " ms"
   }
   const player = useEffectPlayer<HTMLButtonElement>(project, {
     sound,
@@ -110,20 +111,20 @@ export function Playback({ project, select }: { project: Project; select: (id: s
     if (before === project) return
     // A silent still frame gives immediate feedback, including during slider gestures.
     const changed = project.effects.find(
-      (layer) => layer.enabled && layer.type !== 'sound' && !before.effects.includes(layer),
+      (layer) => layer.enabled && layer.type !== "sound" && !before.effects.includes(layer),
     )
     if (changed) seek(changed.startMs + changed.durationMs / 2)
   }, [project, sound, reducedMotion, seek])
   useEffect(() => {
     function space(e: KeyboardEvent) {
-      if (e.code === 'Space' && e.target === document.body) {
+      if (e.code === "Space" && e.target === document.body) {
         e.preventDefault()
         if (playing) stop()
         else play()
       }
     }
-    document.addEventListener('keydown', space)
-    return () => document.removeEventListener('keydown', space)
+    document.addEventListener("keydown", space)
+    return () => document.removeEventListener("keydown", space)
   })
   return (
     <section className="playback">
@@ -151,10 +152,10 @@ export function Playback({ project, select }: { project: Project; select: (id: s
       </div>
       <section className="timeline">
         <h3>
-          Timeline{' '}
+          Timeline{" "}
           <output ref={time} aria-live="off">
             0 ms
-          </output>{' '}
+          </output>{" "}
           / {span} ms
         </h3>
         <input

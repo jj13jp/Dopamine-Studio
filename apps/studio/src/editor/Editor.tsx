@@ -1,14 +1,14 @@
-import { useEffect, useState } from 'react'
-import { Undo2, Redo2, Upload } from 'lucide-react'
-import { Group, Panel, Separator } from 'react-resizable-panels'
-import { type Project } from '@dopamine-studio/schema'
-import { Share, useOpen } from '@/actions'
-import { useStudio } from '@/project/store'
-import { Button } from '@/ui/Button'
-import { Layers } from '@/editor/Layers'
-import { Playback } from '@/editor/Playback'
-import { Inspector, Field } from '@/editor/Inspector'
-import '@/editor/editor.css'
+import { useEffect, useState } from "react"
+import { Undo2, Redo2, Upload } from "lucide-react"
+import { Group, Panel, Separator } from "react-resizable-panels"
+import type { Project } from "@dopamine-studio/schema"
+import { Share, useOpen } from "@/actions"
+import { useStudio } from "@/project/store"
+import { Button } from "@/ui/Button"
+import { Layers } from "@/editor/Layers"
+import { Playback } from "@/editor/Playback"
+import { Inspector, Field } from "@/editor/Inspector"
+import "@/editor/editor.css"
 
 export function Editor() {
   const project = useStudio((s) => s.project)
@@ -22,7 +22,7 @@ export function Editor() {
   )
 }
 function Workspace({ project }: { project: Project }) {
-  const [id, select] = useState(''),
+  const [id, select] = useState(""),
     [exporting, share] = useState(false)
   const edit = useStudio((s) => s.edit),
     undo = useStudio((s) => s.undo),
@@ -35,19 +35,19 @@ function Workspace({ project }: { project: Project }) {
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (
-        document.querySelector('dialog[open]') ||
+        document.querySelector("dialog[open]") ||
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLTextAreaElement
       )
         return
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
         e.preventDefault()
         if (e.shiftKey) redo()
         else undo()
       }
     }
-    document.addEventListener('keydown', key)
-    return () => document.removeEventListener('keydown', key)
+    document.addEventListener("keydown", key)
+    return () => document.removeEventListener("keydown", key)
   }, [undo, redo])
   return (
     <main className="editor">
@@ -66,7 +66,7 @@ function Workspace({ project }: { project: Project }) {
           value={project.trigger}
           onChange={(e) => {
             const trigger = e.target.value
-            if (trigger === 'click' || trigger === 'success' || trigger === 'error')
+            if (trigger === "click" || trigger === "success" || trigger === "error")
               edit({ ...project, trigger })
           }}
         >
@@ -74,10 +74,10 @@ function Workspace({ project }: { project: Project }) {
           <option>success</option>
           <option>error</option>
         </select>
-        <button className="icon" aria-label="Undo" disabled={!canUndo} onClick={undo}>
+        <button type="button" className="icon" aria-label="Undo" disabled={!canUndo} onClick={undo}>
           <Undo2 />
         </button>
-        <button className="icon" aria-label="Redo" disabled={!canRedo} onClick={redo}>
+        <button type="button" className="icon" aria-label="Redo" disabled={!canRedo} onClick={redo}>
           <Redo2 />
         </button>
         <span role="status">{status}</span>

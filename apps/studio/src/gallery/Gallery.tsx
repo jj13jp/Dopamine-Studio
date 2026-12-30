@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState } from "react"
 import {
   Bookmark,
   Search,
@@ -8,22 +8,22 @@ import {
   SlidersHorizontal,
   Play,
   Check,
-} from 'lucide-react'
-import { presets } from '@dopamine-studio/presets'
-import { useEffectPlayer } from '@dopamine-studio/react'
-import type { Project } from '@dopamine-studio/schema'
-import { useStudio } from '@/project/store'
-import { Share, useOpen } from '@/actions'
-import { Target, theme } from '@/gallery/Target'
-import { Wave } from '@/gallery/Wave'
+} from "lucide-react"
+import { presets } from "@dopamine-studio/presets"
+import { useEffectPlayer } from "@dopamine-studio/react"
+import type { Project } from "@dopamine-studio/schema"
+import { useStudio } from "@/project/store"
+import { Share, useOpen } from "@/actions"
+import { Target, theme } from "@/gallery/Target"
+import { Wave } from "@/gallery/Wave"
 const repository: string | undefined = import.meta.env.VITE_REPOSITORY_URL
 const demo: Project = {
   ...presets[1].project,
   effects: presets[1].project.effects.map((l) =>
-    l.type === 'particles'
-      ? { ...l, config: { ...l.config, count: 120, color: '#bd91ff', speed: 330, shape: 'star' } }
-      : l.type === 'glow'
-        ? { ...l, config: { ...l.config, color: '#9862ff' } }
+    l.type === "particles"
+      ? { ...l, config: { ...l.config, count: 120, color: "#bd91ff", speed: 330, shape: "star" } }
+      : l.type === "glow"
+        ? { ...l, config: { ...l.config, color: "#9862ff" } }
         : l,
   ),
 }
@@ -39,9 +39,9 @@ function Preview({ project, hero = false }: { project: Project; hero?: boolean }
   })
   return (
     <button
-      {...(hero ? { className: 'try' } : theme(project))}
+      {...(hero ? { className: "try" } : theme(project))}
       ref={ref}
-      aria-label={hero ? 'Try effect' : 'Play ' + project.name}
+      aria-label={hero ? "Try effect" : "Play " + project.name}
       onClick={() => {
         set(true)
         play()
@@ -50,21 +50,21 @@ function Preview({ project, hero = false }: { project: Project; hero?: boolean }
       {hero ? (
         <>
           {playing ? <Check /> : <Sparkles fill="white" />}
-          {playing ? 'Played!' : 'Try it out'}
+          {playing ? "Played!" : "Try it out"}
         </>
       ) : (
         <Target project={project} />
       )}
       <span className="sr-only" role="status">
-        {playing ? 'Playing ' + project.name : ''}
+        {playing ? "Playing " + project.name : ""}
       </span>
     </button>
   )
 }
-const categories = ['All', ...new Set(presets.map((p) => p.category)), 'Saved']
+const categories = ["All", ...new Set(presets.map((p) => p.category)), "Saved"]
 export function Gallery() {
-  const [category, filter] = useState('All'),
-    [query, search] = useState('')
+  const [category, filter] = useState("All"),
+    [query, search] = useState("")
   const [shared, share] = useState<Project>()
   const favorites = useStudio((s) => s.favorites),
     toggle = useStudio((s) => s.toggleFavorite)
@@ -72,17 +72,17 @@ export function Gallery() {
   const status = useStudio((s) => s.status)
   const items = presets.filter(
     (p) =>
-      (category === 'All' ||
+      (category === "All" ||
         p.category === category ||
-        (category === 'Saved' && favorites.includes(p.project.id))) &&
+        (category === "Saved" && favorites.includes(p.project.id))) &&
       [p.project.name, p.category, ...p.tags]
-        .join(' ')
+        .join(" ")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   )
   return (
     <main className="wrap home">
-      {status.startsWith('Could not') && (
+      {status.startsWith("Could not") && (
         <p role="alert">{status}. Export JSON to keep a backup.</p>
       )}
       <section className="hero">
@@ -120,8 +120,8 @@ export function Gallery() {
         </div>
         <div className="categories">
           {categories.map((c) => (
-            <button key={c} aria-pressed={category === c} onClick={() => filter(c)}>
-              {c === 'Saved' && <Bookmark />}
+            <button type="button" key={c} aria-pressed={category === c} onClick={() => filter(c)}>
+              {c === "Saved" && <Bookmark />}
               {c}
             </button>
           ))}
@@ -134,12 +134,13 @@ export function Gallery() {
               <article key={id} style={theme(project).style}>
                 <div className="stage">
                   <button
+                    type="button"
                     className="icon favorite"
-                    aria-label={'Favorite ' + name}
+                    aria-label={"Favorite " + name}
                     aria-pressed={saved}
                     onClick={() => toggle(id)}
                   >
-                    <Bookmark fill={saved ? 'currentColor' : 'none'} />
+                    <Bookmark fill={saved ? "currentColor" : "none"} />
                   </button>
                   <div className="dust" aria-hidden="true">
                     {Array.from({ length: 24 }, (_, i) => (
@@ -155,22 +156,24 @@ export function Gallery() {
                 </div>
                 <footer>
                   <button
+                    type="button"
                     className="cardTitle"
-                    aria-label={'Edit ' + name}
+                    aria-label={"Edit " + name}
                     onClick={() => open(project)}
                   >
                     {name}
                     <ArrowUpRight />
                   </button>
                   <button
+                    type="button"
                     className="icon"
                     title="Export"
-                    aria-label={'Export ' + name}
+                    aria-label={"Export " + name}
                     onClick={() => share(project)}
                   >
                     <CodeXml />
                   </button>
-                  <div className="tags">{tags.join('  ·  ')}</div>
+                  <div className="tags">{tags.join("  ·  ")}</div>
                 </footer>
               </article>
             )
@@ -178,11 +181,12 @@ export function Gallery() {
         </div>
         {!items.length && (
           <p className="empty">
-            No matching presets.{' '}
+            No matching presets.{" "}
             <button
+              type="button"
               onClick={() => {
-                filter('All')
-                search('')
+                filter("All")
+                search("")
               }}
             >
               Show all

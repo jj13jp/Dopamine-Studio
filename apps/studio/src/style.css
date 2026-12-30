@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 :root {
   color-scheme: dark;
   --bg: #0d0d11;
@@ -7,7 +7,7 @@
   --purple: #ac8aff;
   background: var(--bg);
   color: #f7f7fa;
-  font-family: 'Geist Variable', sans-serif;
+  font-family: "Geist Variable", sans-serif;
   letter-spacing: -0.005em;
 }
 button,
@@ -95,7 +95,7 @@ nav > *:hover {
   color: white;
 }
 nav .active:after {
-  content: '';
+  content: "";
   position: absolute;
   bottom: -1px;
   height: 2px;
@@ -120,17 +120,17 @@ nav .active:after {
   background: #ffffff10;
   color: white;
 }
-.icon[aria-pressed='true'] {
+.icon[aria-pressed="true"] {
   color: #bb9aff;
   background: #875bff1a;
 }
-[data-slot='button']:not(.border) {
+[data-slot="button"]:not(.border) {
   background: #8053ed;
   box-shadow:
     inset 0 1px #ffffff33,
     0 1px 5px #0003;
 }
-[data-slot='button']:hover {
+[data-slot="button"]:hover {
   filter: brightness(1.14);
 }
 body {
@@ -221,7 +221,7 @@ h1 em {
   letter-spacing: -0.045em;
 }
 .galleryHead small {
-  font: 13px 'Geist Mono Variable';
+  font: 13px "Geist Mono Variable";
   background: #212127;
   border: 1px solid #32323b;
   color: #babac7;
@@ -268,7 +268,7 @@ h1 em {
 .categories button:hover {
   color: white;
 }
-.categories button[aria-pressed='true'] {
+.categories button[aria-pressed="true"] {
   background: #2b2048;
   color: #c7abff;
   border-color: #67499d;
@@ -305,10 +305,10 @@ article:hover {
 }
 .stage:before,
 .preview:before {
-  content: '';
+  content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(#ffffff1a 0.8px, transparent 1px) center/16px 16px;
+  background: radial-gradient(#ffffff1a 0.8px, transparent 1px) center / 16px 16px;
   pointer-events: none;
   mask-image: radial-gradient(ellipse, #000, transparent 96%);
 }

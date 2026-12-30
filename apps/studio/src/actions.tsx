@@ -1,9 +1,9 @@
-import { lazy, Suspense } from 'react'
-import { useNavigate } from '@tanstack/react-router'
-import { presets } from '@dopamine-studio/presets'
-import type { Project } from '@dopamine-studio/schema'
-import { useStudio } from '@/project/store'
-const Export = lazy(async () => ({ default: (await import('@/export/ExportDialog')).ExportDialog }))
+import { lazy, Suspense } from "react"
+import { useNavigate } from "@tanstack/react-router"
+import { presets } from "@dopamine-studio/presets"
+import type { Project } from "@dopamine-studio/schema"
+import { useStudio } from "@/project/store"
+const Export = lazy(async () => ({ default: (await import("@/export/ExportDialog")).ExportDialog }))
 export function Share({ project, onClose }: { project: Project; onClose: () => void }) {
   return (
     <Suspense fallback="Loading export…">
@@ -18,8 +18,8 @@ export function useOpen() {
   return (preset?: Project) => {
     if (preset || !current) {
       const p = preset ?? presets[1].project
-      open({ ...p, id: p.id + '_' + crypto.randomUUID() })
+      open({ ...p, id: p.id + "_" + crypto.randomUUID() })
     }
-    void navigate({ to: '/studio' })
+    void navigate({ to: "/studio" })
   }
 }

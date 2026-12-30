@@ -1,5 +1,5 @@
-import Dexie, { type DexieOptions, type Table } from 'dexie'
-import { projectSchema, type Project } from '@dopamine-studio/schema'
+import Dexie, { type DexieOptions, type Table } from "dexie"
+import { projectSchema, type Project } from "@dopamine-studio/schema"
 
 export interface ProjectRecord {
   id: string
@@ -8,7 +8,7 @@ export interface ProjectRecord {
 }
 
 interface Settings {
-  id: 'studio'
+  id: "studio"
   projectId: string | null
   sound: boolean
   reducedMotion: boolean
@@ -17,20 +17,20 @@ interface Settings {
 export class StudioDatabase extends Dexie {
   declare projects: Table<ProjectRecord, string>
   declare favorites: Table<{ id: string }, string>
-  declare settings: Table<Settings, Settings['id']>
+  declare settings: Table<Settings, Settings["id"]>
 
-  constructor(name = 'dopamine-studio', options?: DexieOptions) {
+  constructor(name = "dopamine-studio", options?: DexieOptions) {
     super(name, options)
     this.version(1).stores({
-      projects: 'id, updatedAt',
-      favorites: 'id',
-      settings: 'id',
+      projects: "id, updatedAt",
+      favorites: "id",
+      settings: "id",
     })
   }
 
   restore() {
-    return this.transaction('r', this.projects, this.favorites, this.settings, async () => {
-      const settings = await this.settings.get('studio')
+    return this.transaction("r", this.projects, this.favorites, this.settings, async () => {
+      const settings = await this.settings.get("studio")
       const favorites = await this.favorites.toArray()
       const record = settings?.projectId ? await this.projects.get(settings.projectId) : null
       return {
@@ -43,25 +43,25 @@ export class StudioDatabase extends Dexie {
   }
 
   listProjects() {
-    return this.projects.orderBy('updatedAt').reverse().toArray()
+    return this.projects.orderBy("updatedAt").reverse().toArray()
   }
 
   saveProject(project: Project) {
-    return this.transaction('rw', this.projects, this.settings, async () => {
+    return this.transaction("rw", this.projects, this.settings, async () => {
       await this.projects.put({ id: project.id, updatedAt: Date.now(), project })
       await this.saveSettings({ projectId: project.id })
     })
   }
 
   removeProject(id: string) {
-    return this.transaction('rw', this.projects, this.settings, async () => {
+    return this.transaction("rw", this.projects, this.settings, async () => {
       await this.projects.delete(id)
-      const settings = await this.settings.get('studio')
+      const settings = await this.settings.get("studio")
       if (settings?.projectId === id) await this.saveSettings({ projectId: null })
     })
   }
 
-  savePreference(preference: 'sound' | 'reducedMotion', value: boolean) {
+  savePreference(preference: "sound" | "reducedMotion", value: boolean) {
     return this.saveSettings({ [preference]: value })
   }
 
@@ -70,11 +70,11 @@ export class StudioDatabase extends Dexie {
     else await this.favorites.delete(id)
   }
 
-  private saveSettings(changes: Partial<Omit<Settings, 'id'>>) {
-    return this.transaction('rw', this.settings, async () => {
-      const previous = await this.settings.get('studio')
+  private saveSettings(changes: Partial<Omit<Settings, "id">>) {
+    return this.transaction("rw", this.settings, async () => {
+      const previous = await this.settings.get("studio")
       const settings: Settings = previous ?? {
-        id: 'studio',
+        id: "studio",
         projectId: null,
         sound: false,
         reducedMotion: false,

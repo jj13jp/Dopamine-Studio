@@ -1,12 +1,12 @@
-import { useState } from 'react'
-import { layerSchema, type Layer } from '@dopamine-studio/schema'
-import { useStudio } from '@/project/store'
+import { useState } from "react"
+import { layerSchema, type Layer } from "@dopamine-studio/schema"
+import { useStudio } from "@/project/store"
 
 const choices: Record<string, string[]> = {
-  property: ['scale', 'x', 'y', 'rotate', 'opacity'],
-  easing: ['linear', 'ease-in', 'ease-out', 'ease-in-out'],
-  wave: ['sine', 'triangle', 'square'],
-  shape: ['circle', 'square', 'star'],
+  property: ["scale", "x", "y", "rotate", "opacity"],
+  easing: ["linear", "ease-in", "ease-out", "ease-in-out"],
+  wave: ["sine", "triangle", "square"],
+  shape: ["circle", "square", "star"],
 }
 const limits: Record<string, number[]> = {
   count: [1, 160],
@@ -31,9 +31,9 @@ function label(key: string) {
     key[0].toUpperCase() +
     key
       .slice(1)
-      .replace(/[A-Z]/g, (c) => ' ' + c.toLowerCase())
-      .replace(' ms', ' (ms)')
-      .replace(' deg', ' (°)')
+      .replace(/[A-Z]/g, (c) => " " + c.toLowerCase())
+      .replace(" ms", " (ms)")
+      .replace(" deg", " (°)")
   )
 }
 export function Field({
@@ -54,12 +54,12 @@ export function Field({
       {title}
       <input
         aria-label={title}
-        type={numeric ? 'number' : 'text'}
+        type={numeric ? "number" : "text"}
         value={draft ?? value}
         onChange={(e) => set(e.target.value)}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') e.currentTarget.blur()
-          if (e.key === 'Escape') {
+          if (e.key === "Enter") e.currentTarget.blur()
+          if (e.key === "Escape") {
             set(undefined)
             error(false)
           }
@@ -83,10 +83,10 @@ export function Inspector({ layer, change }: { layer: Layer; change: (next: Laye
     if (key in layer) Object.assign(next, { [key]: value })
     else {
       next.config = { ...layer.config, [key]: value }
-      if (key === 'property')
+      if (key === "property")
         Object.assign(next.config, {
           keyframes:
-            value === 'opacity' ? [1, 0.35, 1] : value === 'scale' ? [1, 1.18, 1] : [0, 16, 0],
+            value === "opacity" ? [1, 0.35, 1] : value === "scale" ? [1, 1.18, 1] : [0, 16, 0],
         })
     }
     const parsed = layerSchema.safeParse(next)
@@ -96,21 +96,21 @@ export function Inspector({ layer, change }: { layer: Layer; change: (next: Laye
   return (
     <aside className="inspector">
       <h3>Inspector</h3>
-      <Field title="Layer name" value={layer.name} save={(v) => update('name', v)} />
+      <Field title="Layer name" value={layer.name} save={(v) => update("name", v)} />
       {Object.entries({
         startMs: layer.startMs,
         durationMs: layer.durationMs,
         ...layer.config,
       }).map(([key, v]) => {
         const title = label(key)
-        if (typeof v === 'number') {
+        if (typeof v === "number") {
           const [min, max, step = 1] = limits[key]
           return (
             <div key={key} className="number">
               <Field title={title} value={String(v)} numeric save={(s) => update(key, Number(s))} />
               {max < 100000 && (
                 <input
-                  aria-label={title + ' slider'}
+                  aria-label={title + " slider"}
                   type="range"
                   min={min}
                   max={max}
@@ -131,16 +131,16 @@ export function Inspector({ layer, change }: { layer: Layer; change: (next: Laye
             <Field
               key={key}
               title={title}
-              value={v.join(', ')}
+              value={v.join(", ")}
               save={(s) =>
-                s.split(',').every((x) => x.trim()) && update(key, s.split(',').map(Number))
+                s.split(",").every((x) => x.trim()) && update(key, s.split(",").map(Number))
               }
             />
           )
         return (
           <label key={key} className="field">
             {title}
-            {key === 'color' ? (
+            {key === "color" ? (
               <input type="color" value={v} onChange={(e) => update(key, e.target.value)} />
             ) : (
               <select value={v} onChange={(e) => update(key, e.target.value)}>

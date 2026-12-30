@@ -30,7 +30,7 @@ Vite が表示する URL を開きます。標準ポートなら [Studio](http:/
 Export → React から取得したファイルを `src/useInteractionEffect.tsx` に保存した例です。利用側も `@/` を src に割り当てます。成功時の設定では以下のように呼び出します。
 
 ```tsx
-import { useInteractionEffect } from '@/useInteractionEffect'
+import { useInteractionEffect } from "@/useInteractionEffect"
 
 export function Save({ save }: { save: () => Promise<void> }) {
   const { ref, playOn } = useInteractionEffect()
@@ -39,7 +39,7 @@ export function Save({ save }: { save: () => Promise<void> }) {
       ref={ref}
       onClick={async () => {
         await save()
-        playOn('success')
+        playOn("success")
       }}
     >
       Save
@@ -53,6 +53,8 @@ export function Save({ save }: { save: () => Promise<void> }) {
 ## 設計と検証
 
 React、Vite、TanStack Router、Tailwind CSS で画面を構築。Zustand が編集履歴を、Dexie がブラウザ内の保存を担当します。Zod で検証した一つの JSON を、プリセット・再生・出力で共有します。Runtime は Motion、Canvas 2D、Web Audio を使い、React から独立しています。
+
+整形と静的解析には Biome を使います。`pnpm format` で整形し、以下のコマンドで検証します。
 
 ```sh
 pnpm check

@@ -1,8 +1,8 @@
-import { DragDropProvider } from '@dnd-kit/react'
-import { useSortable, isSortable } from '@dnd-kit/react/sortable'
-import { GripVertical, Eye, EyeOff, Copy, Trash2 } from 'lucide-react'
-import { createLayer, type Layer } from '@dopamine-studio/schema'
-const types = ['motion', 'particles', 'glow', 'sound', 'counter'] as const
+import { DragDropProvider } from "@dnd-kit/react"
+import { useSortable, isSortable } from "@dnd-kit/react/sortable"
+import { GripVertical, Eye, EyeOff, Copy, Trash2 } from "lucide-react"
+import { createLayer, type Layer } from "@dopamine-studio/schema"
+const types = ["motion", "particles", "glow", "sound", "counter"] as const
 type Props = {
   layers: Layer[]
   selected?: string
@@ -19,16 +19,17 @@ function Row({
 }: Props & { layer: Layer; index: number }) {
   const { ref, handleRef } = useSortable({ id: layer.id, index })
   return (
-    <div ref={ref} className={'layer ' + layer.type} data-active={selected === layer.id}>
-      <button ref={handleRef} aria-label={'Move ' + layer.name}>
+    <div ref={ref} className={"layer " + layer.type} data-active={selected === layer.id}>
+      <button type="button" ref={handleRef} aria-label={"Move " + layer.name}>
         <GripVertical />
       </button>
-      <button className="layerName" onClick={() => select(layer.id)}>
+      <button type="button" className="layerName" onClick={() => select(layer.id)}>
         <i />
         {layer.name}
       </button>
       <button
-        aria-label={'Enable ' + layer.name}
+        type="button"
+        aria-label={"Enable " + layer.name}
         aria-pressed={layer.enabled}
         onClick={() => update(layers.with(index, { ...layer, enabled: !layer.enabled }))}
       >
@@ -80,16 +81,18 @@ export function Layers(props: Props) {
           ))}
         </select>
         <button
+          type="button"
           title="Duplicate layer"
           disabled={!item || layers.length >= 24}
           onClick={() =>
             item &&
-            add({ ...item, id: crypto.randomUUID(), name: item.name.slice(0, 75) + ' copy' })
+            add({ ...item, id: crypto.randomUUID(), name: item.name.slice(0, 75) + " copy" })
           }
         >
           <Copy />
         </button>
         <button
+          type="button"
           title="Delete layer"
           disabled={!item}
           onClick={() => update(layers.filter((l) => l.id !== selected))}

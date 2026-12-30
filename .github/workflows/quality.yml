@@ -10,8 +10,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: jdx/mise-action@v2
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check
-      - run: pnpm lint
+      - name: Check formatting with Biome
+        run: pnpm check
+      - name: Lint with Biome
+        run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build

@@ -16,6 +16,7 @@ import { useStudio } from '@/project/store'
 import { Share, useOpen } from '@/actions'
 import { Target, theme } from '@/gallery/Target'
 import { Wave } from '@/gallery/Wave'
+const repository: string | undefined = import.meta.env.VITE_REPOSITORY_URL
 const demo: Project = {
   ...presets[1].project,
   effects: presets[1].project.effects.map((l) =>
@@ -68,6 +69,7 @@ export function Gallery() {
   const favorites = useStudio((s) => s.favorites),
     toggle = useStudio((s) => s.toggleFavorite)
   const open = useOpen()
+  const status = useStudio((s) => s.status)
   const items = presets.filter(
     (p) =>
       (category === 'All' ||
@@ -80,6 +82,9 @@ export function Gallery() {
   )
   return (
     <main className="wrap home">
+      {status.startsWith('Could not') && (
+        <p role="alert">{status}. Export JSON to keep a backup.</p>
+      )}
       <section className="hero">
         <div>
           <h1>
@@ -198,6 +203,14 @@ export function Gallery() {
           <CodeXml />
           Export React, JSON or instructions for your AI agent
         </div>
+        <a className="underline" href="/examples/runtime/">
+          Runtime example
+        </a>
+        {repository && /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/?$/.test(repository) && (
+          <a className="underline" href={repository}>
+            GitHub
+          </a>
+        )}
       </section>
       {shared && <Share project={shared} onClose={() => share(undefined)} />}
     </main>

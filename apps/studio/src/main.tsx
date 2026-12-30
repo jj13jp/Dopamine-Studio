@@ -126,7 +126,7 @@ function Shell() {
               aria-label={languageLabel}
               onClick={() => updatePreferences({ language: nextLanguage })}
             >
-              {nextLanguage}
+              {language}
             </button>
             <button
               type="button"

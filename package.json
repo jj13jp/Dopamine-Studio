@@ -1,0 +1,35 @@
+{
+  "name": "dopamine-studio",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.31.0",
+  "scripts": {
+    "dev": "pnpm --filter studio dev",
+    "build": "pnpm -r run build",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "check": "prettier --check .",
+    "e2e": "playwright test"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.0",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "vitest": "5.1.2",
+    "vite": "8.4.6",
+    "tsdown": "0.23.13",
+    "eslint": "10.17.0",
+    "typescript-eslint": "8.79.0",
+    "prettier": "3.10.3",
+    "@playwright/test": "1.66.1",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/dom": "10.4.2",
+    "jsdom": "31.3.0",
+    "fake-indexeddb": "6.2.9",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}

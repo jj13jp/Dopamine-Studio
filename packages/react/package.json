@@ -1,0 +1,23 @@
+{
+  "name": "@dopamine-studio/react",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "build": "tsdown src/index.ts --format esm --dts"
+  },
+  "dependencies": {
+    "@dopamine-studio/runtime": "workspace:*",
+    "@dopamine-studio/schema": "workspace:*"
+  },
+  "peerDependencies": {
+    "react": ">=19"
+  }
+}

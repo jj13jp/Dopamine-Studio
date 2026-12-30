@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "target": "ES2023",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "customConditions": ["source"],
+    "jsx": "react-jsx",
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node", "vite/client"],
+    "paths": { "@/*": ["./apps/studio/src/*"] }
+  },
+  "include": ["apps", "packages", "*.ts", "e2e"],
+  "exclude": ["**/dist", "**/node_modules"]
+}

@@ -38,6 +38,7 @@ test('add a track, drag with snap, undo in one step and seek', async ({ page }) 
   expect(Number(await input.inputValue()) % 10).toBe(0)
   await page.keyboard.press('Control+z')
   await expect(input).toHaveValue('0')
+  await page.getByLabel('Seek visual preview').press('Home')
   await page.getByLabel('Seek visual preview').press('ArrowRight')
   await expect(page.locator('.timeline output')).toHaveText('1 ms')
   await page.getByRole('button', { name: 'Play', exact: true }).click()
@@ -54,4 +55,15 @@ test('copy the edited agent context', async ({ page, context, browserName }) => 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Save button')
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog')).toHaveCount(0)
+})
+
+test('editing a visual track immediately previews its new values without audio', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await page.getByLabel('Edit Spring Button').click()
+  const frames = page.getByLabel('Keyframes')
+  await frames.fill('1, 1.8, 1')
+  await frames.press('Enter')
+  await expect(page.getByLabel('Play preview')).toHaveCSS('transform', /matrix\(1\.8/)
 })

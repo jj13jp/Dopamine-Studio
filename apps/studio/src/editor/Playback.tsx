@@ -100,10 +100,20 @@ export function Playback({ project, select }: { project: Project; select: (id: s
     player.cancel()
     progress(0)
   }
+  const previous = useRef(project)
+  const { seek } = player
   useEffect(() => {
     set(false)
     progress(0)
-  }, [project, sound, reducedMotion])
+    const before = previous.current
+    previous.current = project
+    if (before === project) return
+    // A silent still frame gives immediate feedback, including during slider gestures.
+    const changed = project.effects.find(
+      (layer) => layer.enabled && layer.type !== 'sound' && !before.effects.includes(layer),
+    )
+    if (changed) seek(changed.startMs + changed.durationMs / 2)
+  }, [project, sound, reducedMotion, seek])
   useEffect(() => {
     function space(e: KeyboardEvent) {
       if (e.code === 'Space' && e.target === document.body) {

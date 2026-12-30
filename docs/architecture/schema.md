@@ -4,6 +4,7 @@
 
 Project = {schemaVersion:1,id:string,name:string,trigger:'click'|'success'|'error',effects:Layer[]} (0..24)
 Layer = {id:string,name:string,enabled:boolean,startMs:number (0..10000),durationMs:number (50..5000)} & 以下の union。時間は整数。id は英数字と - _ で1..80字、名前1..80字。
+
 - type:'motion', config:{property:'scale'|'x'|'y'|'rotate'|'opacity',keyframes:number[] (2..12, ±720, scale 0..4, opacity 0..1),easing:'linear'|'ease-in'|'ease-out'|'ease-in-out'}
 - type:'particles', config:{count:1..160,speed:0..900 px/s,spreadDeg:0..360,directionDeg:-360..360 (0 right, -90 up),gravity:-1000..2000 px/s²,size:1..24,color:'#rrggbb',seed:0..2147483647,shape:'circle'|'square'|'star'} count,seed整数
 - type:'glow', config:{color:'#rrggbb',blur:0..100,opacity:0..1}

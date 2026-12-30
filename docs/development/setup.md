@@ -1,0 +1,11 @@
+# 再現と検証
+
+初期調査時の mise は 2026.12.21。`mise latest node` は 26.15.1、`mise latest pnpm` は 12.31.0。mise.toml と packageManager を固定し、pnpm-lock.yaml を使用する。[TypeScript の互換性判断](../adr/0001-studio.md)。依存検査は `pnpm peers check`。
+
+[セットアップと基本コマンド](../../README.md)。mise 未有効時は各コマンドの前に `mise exec --` を置く。開発時の Vite と Vitest は公開 exports の source 条件を使う。配布用は tsdown で ESM と宣言ファイルを出力する。
+
+- `pnpm test store.test` のように差分を絞る。コンポーネントテストは jsdom と Testing Library、保存テストは fake-indexeddb を使う。
+- `pnpm exec playwright install chromium firefox webkit` の後、`pnpm e2e --browser=all` で互換性を確認。通常は開発サーバーを起動する。環境変数 TEST_BUILD=1 または CI=true ならビルド済み dist を 5193 番で確認する。クリップボード権限のテストは Chromium 専用。
+- `pnpm --filter studio storybook` でプレビュー対象と Inspector を単独で検証。Storybook の環境変数設定は POSIX シェル用。Windows では PowerShell で `$env:STORYBOOK_DISABLE_TELEMETRY='1'` を指定し `pnpm --filter studio exec storybook dev --port 6006` も利用できる。
+- 静的配信の候補は Cloudflare Pages。ビルドは `pnpm build`、公開対象は `apps/studio/dist`。ハッシュルーティングを使用。GitHub に公開した場合だけ VITE_REPOSITORY_URL にリポジトリの HTTPS URL を渡す。機密情報は指定しない。
+- GitHub Actions は [.github/workflows/quality.yml](../../.github/workflows/quality.yml) を参照。失敗時には Playwright の trace.zip を取得し `pnpm exec playwright show-trace <path>` で調査する。

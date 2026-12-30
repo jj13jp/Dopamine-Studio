@@ -1,9 +1,9 @@
 # 現在地
 
-Phase 6、品質確認とポートフォリオ整備。共通スキーマ、Runtime、React、10種のプリセット、編集、履歴、Dexie、書き出し、Storybook を実装。作業中は重複実行しない。
+Phase 6 までのローカル MVP を実装。共通スキーマ、Runtime、React、10 種のプリセット、編集、履歴、Dexie、書き出し、Storybook、DOM 導入例を統合。既存の作業と重複実行しない。コミットメッセージは日本語。Serena で対象を絞る。
 
-- 直近は Vitest 31件、3エンジンで E2E 28件成功（クリップボードは Chromium のみ）、型検査・Lint・本番ビルド・Storybook 成功。
-- 次にプレビューの表示リセットと編集時の即時反映を検証、コード分割、CI・利用例・README・面接資料を仕上げる。
-- 公開 URL なし。外部公開、push、履歴変更は行わない。コミット文は日本語。Serena で対象を絞り利用量を節約する。
+- 検証済み — frozen install、型検査、Lint、Vitest 32 件、ワークスペースと Storybook のビルド。本番 E2E は Chromium・Firefox・WebKit 合計 37 件成功。クリップボード読み取りは Chromium だけで検証し、他 2 件は対象外。
+- 解決済み — 保存前のお気に入り表示、再生中の設定変更による表示残り、視覚レイヤー変更時の即時プレビュー。再発防止テストあり。
+- 保留 — リモート未設定。GitHub Actions のホスト実行、公開 URL、配布は未実施。許可なく push・公開・履歴変更しない。将来案は [開発ガイド](../README.md) を参照。
 
-[契約](../architecture/schema.md)・[MVP](../specs/studio.md)・[ADR](../adr/0001-studio.md)
+[契約](../architecture/schema.md)・[MVP](../specs/studio.md)・[ADR](../adr/0001-studio.md)・[検証](../development/setup.md)

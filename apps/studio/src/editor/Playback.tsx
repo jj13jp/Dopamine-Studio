@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react"
 import { useTranslation } from "react-i18next"
 import { Play, Square, Volume2, VolumeX } from "lucide-react"
 import { useEffectPlayer } from "@dopamine-studio/react"
@@ -78,6 +78,15 @@ export function Playback({ project, select }: { project: Project; select: (id: s
     reducedMotion = useStudio((s) => s.reducedMotion),
     edit = useStudio((s) => s.edit)
   const [playing, set] = useState(false)
+  const timeline = useRef<HTMLElement>(null)
+  const trackCount = useRef(project.effects.length)
+  useLayoutEffect(() => {
+    const panel = timeline.current
+    if (panel && project.effects.length > trackCount.current) {
+      panel.scrollTop = panel.scrollHeight
+    }
+    trackCount.current = project.effects.length
+  }, [project.effects.length])
   const cursor = useRef<HTMLInputElement>(null),
     time = useRef<HTMLOutputElement>(null)
   const soundLayers = project.effects.filter((layer) => layer.type === "sound")
@@ -181,7 +190,7 @@ export function Playback({ project, select }: { project: Project; select: (id: s
           )}
         </div>
       </div>
-      <section className="timeline">
+      <section className="timeline" ref={timeline}>
         <h3>
           {t("playback.timeline")}{" "}
           <output ref={time} aria-live="off">

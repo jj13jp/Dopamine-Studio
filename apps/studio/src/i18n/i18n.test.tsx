@@ -2,8 +2,9 @@
 import { act, cleanup, render, screen } from "@testing-library/react"
 import { afterEach, expect, test } from "vitest"
 import { presets } from "@dopamine-studio/presets"
-import { en, ja, getTranslator } from "@/i18n"
-import { syncPreferencesToDocument, updatePreferences, useTranslation } from "@/preferences"
+import { en, ja, i18n } from "@/i18n"
+import { syncAppearanceToDocument, updateTheme } from "@/preferences"
+import { useTranslation } from "react-i18next"
 
 function messages(resource: object, prefix = ""): Record<string, string> {
   return Object.fromEntries(
@@ -15,12 +16,13 @@ function messages(resource: object, prefix = ""): Record<string, string> {
 }
 
 function placeholders(value: string) {
-  return [...value.matchAll(/\{\{([^}]+)\}\}/g)].map((match) => match[1]).sort()
+  return value.match(/\{\{[^}]+\}\}|<\/?[A-Za-z]+\s*\/?>/g)?.sort() ?? []
 }
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
-  updatePreferences({ language: "en", theme: "dark" })
+  await i18n.changeLanguage("en")
+  updateTheme("dark")
 })
 
 test("English and Japanese have the same non-empty keys and interpolation variables", () => {
@@ -40,8 +42,8 @@ test("English and Japanese have the same non-empty keys and interpolation variab
 })
 
 test("fixed translators interpolate without modifying content or each other's language", () => {
-  const english = getTranslator("en")
-  const japanese = getTranslator("ja")
+  const english = i18n.getFixedT("en")
+  const japanese = i18n.getFixedT("ja")
   const name = "<effect> & {{name}}"
   expect(japanese("layers.moveLayer", { name })).toBe(name + "を移動")
   expect(english("gallery.editPreset", { name })).toBe("Edit " + name)
@@ -51,26 +53,37 @@ test("fixed translators interpolate without modifying content or each other's la
   expect(english("shell.projects")).toBe("Projects")
 })
 
-test("React labels and document language follow the persisted appearance preference", () => {
+test("React labels and document language follow the persisted appearance preference", async () => {
   function Example() {
-    const t = useTranslation()
+    const { t } = useTranslation()
     return <h2>{t("shell.projects")}</h2>
   }
-  updatePreferences({ language: "en" })
-  const unsubscribe = syncPreferencesToDocument()
+  await i18n.changeLanguage("en")
+  const unsubscribe = syncAppearanceToDocument()
   try {
     render(<Example />)
     expect(screen.getByRole("heading", { name: "Projects" })).toBeTruthy()
-    act(() => updatePreferences({ language: "ja" }))
+    await act(async () => {
+      await i18n.changeLanguage("ja")
+    })
     expect(screen.getByRole("heading", { name: "プロジェクト" })).toBeTruthy()
     expect(document.documentElement.lang).toBe("ja")
     expect(document.title).toBe(ja.shell.documentTitle)
+    act(() => updateTheme("light"))
     expect(JSON.parse(localStorage.getItem("dopamine-studio:appearance") ?? "{}")).toMatchObject({
       language: "ja",
+      theme: "light",
     })
-    act(() => updatePreferences({ language: "en" }))
+    await act(async () => {
+      await i18n.changeLanguage("en")
+    })
     expect(screen.getByRole("heading", { name: "Projects" })).toBeTruthy()
     expect(document.documentElement.lang).toBe("en")
+    expect(document.documentElement.dataset.theme).toBe("light")
+    expect(JSON.parse(localStorage.getItem("dopamine-studio:appearance") ?? "{}")).toEqual({
+      language: "en",
+      theme: "light",
+    })
   } finally {
     unsubscribe()
   }

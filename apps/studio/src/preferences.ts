@@ -1,48 +1,31 @@
 import { create } from "zustand"
-import { getTranslator, type Language } from "@/i18n"
-export type { Language } from "@/i18n"
+import { i18n } from "@/i18n"
+import { normalizeLanguage, readAppearance, saveAppearance, type Theme } from "@/appearanceStorage"
 
-type Theme = "dark" | "light"
-type Settings = { language: Language; theme: Theme }
-const storageKey = "dopamine-studio:appearance"
+const useThemeStore = create<{ theme: Theme }>(() => ({ theme: readAppearance().theme }))
+export const useTheme = () => useThemeStore((state) => state.theme)
 
-function readSettings(): Settings {
-  try {
-    if (typeof window === "undefined") return { language: "en", theme: "dark" }
-    const saved = JSON.parse(window.localStorage.getItem(storageKey) ?? "{}")
-    return {
-      language: saved?.language === "ja" ? "ja" : "en",
-      theme: saved?.theme === "light" ? "light" : "dark",
-    }
-  } catch {
-    return { language: "en", theme: "dark" }
-  }
+export function updateTheme(theme: Theme) {
+  useThemeStore.setState({ theme })
+  saveAppearance({ theme })
 }
 
-const usePreferences = create<Settings>(() => readSettings())
-
-export const useLanguage = () => usePreferences((state) => state.language)
-export const useTheme = () => usePreferences((state) => state.theme)
-
-export function updatePreferences(patch: Partial<Settings>) {
-  usePreferences.setState(patch)
-  try {
-    window.localStorage.setItem(storageKey, JSON.stringify(usePreferences.getState()))
-  } catch {
-    // Settings still apply to the current session when storage is unavailable.
+export function syncAppearanceToDocument() {
+  function applyLanguage() {
+    document.documentElement.lang = normalizeLanguage(i18n.resolvedLanguage)
+    document.title = i18n.t("shell.documentTitle")
   }
-}
-
-export function syncPreferencesToDocument() {
-  const apply = ({ language, theme }: Settings) => {
-    document.documentElement.lang = language
+  function applyTheme({ theme }: { theme: Theme }) {
     document.documentElement.dataset.theme = theme
-    document.title = getTranslator(language)("shell.documentTitle")
     const themeColor = document.querySelector('meta[name="theme-color"]')
     themeColor?.setAttribute("content", theme === "light" ? "#f7f6fa" : "#0c0c10")
   }
-  apply(usePreferences.getState())
-  return usePreferences.subscribe(apply)
+  applyLanguage()
+  applyTheme(useThemeStore.getState())
+  i18n.on("languageChanged", applyLanguage)
+  const unsubscribeTheme = useThemeStore.subscribe(applyTheme)
+  return () => {
+    i18n.off("languageChanged", applyLanguage)
+    unsubscribeTheme()
+  }
 }
-
-export const useTranslation = () => getTranslator(useLanguage())

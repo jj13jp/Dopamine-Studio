@@ -1,6 +1,7 @@
 import { useState } from "react"
-import { en, hasKey, type Translator } from "@/i18n"
-import { useTranslation } from "@/preferences"
+import type { TFunction } from "i18next"
+import { en, hasKey } from "@/i18n"
+import { useTranslation } from "react-i18next"
 import { layerSchema, type Layer } from "@dopamine-studio/schema"
 import { useStudio } from "@/project/store"
 
@@ -28,7 +29,7 @@ const limits: Record<string, number[]> = {
   startMs: [0, 10000],
   durationMs: [50, 5000],
 }
-function fieldLabel(t: Translator, key: string) {
+function fieldLabel(t: TFunction, key: string) {
   if (hasKey(en.inspector.fields, key)) return t(`inspector.fields.${key}`)
   return (
     key[0].toUpperCase() +
@@ -39,7 +40,7 @@ function fieldLabel(t: Translator, key: string) {
       .replace(" deg", " (°)")
   )
 }
-function optionLabel(t: Translator, key: string, value: string) {
+function optionLabel(t: TFunction, key: string, value: string) {
   if (key === "wave" && value === "square") return t("inspector.squareWave")
   return hasKey(en.inspector.options, value) ? t(`inspector.options.${value}`) : value
 }
@@ -55,7 +56,7 @@ export function Field({
   save: (s: string) => boolean
   numeric?: boolean
 }) {
-  const t = useTranslation()
+  const { t } = useTranslation()
   const [draft, set] = useState<string>()
   const [invalid, error] = useState(false)
   return (
@@ -85,7 +86,7 @@ export function Field({
   )
 }
 export function Inspector({ layer, change }: { layer: Layer; change: (next: Layer) => void }) {
-  const t = useTranslation()
+  const { t } = useTranslation()
   const begin = useStudio((s) => s.begin),
     commit = useStudio((s) => s.commit)
   function update(key: string, value: unknown) {

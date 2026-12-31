@@ -1,4 +1,5 @@
-import { getTranslator, hasKey, type Language } from "@/i18n"
+import type { TFunction } from "i18next"
+import { hasKey } from "@/i18n"
 
 const statusKeys = {
   "Saving…": "projectStatus.saving",
@@ -12,6 +13,6 @@ const statusKeys = {
   "Could not save favorites": "projectStatus.couldNotSaveFavorites",
 } as const
 
-export function localizeProjectStatus(language: Language, status: string) {
-  return hasKey(statusKeys, status) ? getTranslator(language)(statusKeys[status]) : status
+export function localizeProjectStatus(t: TFunction, status: string) {
+  return hasKey(statusKeys, status) ? t(statusKeys[status]) : status
 }

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { useTranslation, useLanguage } from "@/preferences"
+import { useTranslation } from "react-i18next"
 import { Undo2, Redo2, Upload } from "lucide-react"
 import { Group, Panel, Separator } from "react-resizable-panels"
 import type { Project } from "@dopamine-studio/schema"
@@ -13,7 +13,7 @@ import { Inspector, Field } from "@/editor/Inspector"
 import "@/editor/editor.css"
 
 export function Editor() {
-  const t = useTranslation()
+  const { t } = useTranslation()
   const project = useStudio((s) => s.project)
   const open = useOpen()
   return project ? (
@@ -25,8 +25,7 @@ export function Editor() {
   )
 }
 function Workspace({ project }: { project: Project }) {
-  const language = useLanguage()
-  const t = useTranslation()
+  const { t } = useTranslation()
   const [id, select] = useState(""),
     [exporting, share] = useState(false)
   const edit = useStudio((s) => s.edit),
@@ -97,7 +96,7 @@ function Workspace({ project }: { project: Project }) {
         >
           <Redo2 />
         </button>
-        <span role="status">{localizeProjectStatus(language, status)}</span>
+        <span role="status">{localizeProjectStatus(t, status)}</span>
         <Button onClick={() => share(true)}>
           <Upload />
           {t("editor.export")}

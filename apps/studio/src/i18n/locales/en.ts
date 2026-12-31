@@ -209,7 +209,7 @@ export const en = {
     empty: "No saved projects yet.",
     storageNotice:
       "Projects are stored in this browser. Clearing site data removes them. Export JSON to keep a backup.",
-    deleteConfirmation: "Delete {{name}} from this browser?",
+    deleteConfirmation: "Delete <projectName/> from this browser?",
   },
   import: {
     sizeLimit: "Choose a JSON file of 1 MB or less.",

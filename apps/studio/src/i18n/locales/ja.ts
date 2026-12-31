@@ -213,7 +213,7 @@ export const ja = {
     empty: "保存済みプロジェクトはまだありません。",
     storageNotice:
       "プロジェクトはこのブラウザーに保存されます。サイトデータを消去すると削除されるため、JSON を書き出してバックアップを残してください。",
-    deleteConfirmation: "このブラウザーから {{name}} を削除しますか？",
+    deleteConfirmation: "このブラウザーから <projectName/> を削除しますか？",
   },
   import: {
     sizeLimit: "1 MB 以下の JSON ファイルを選択してください。",

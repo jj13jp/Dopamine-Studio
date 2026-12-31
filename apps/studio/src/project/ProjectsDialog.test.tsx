@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import "fake-indexeddb/auto"
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest"
 import { ProjectsDialog } from "@/project/ProjectsDialog"
 import { studioDatabase } from "@/project/database"
+import { i18n } from "@/i18n"
 
 beforeAll(() => {
   // jsdom does not implement native dialog presentation.
@@ -26,6 +27,7 @@ beforeAll(() => {
 afterEach(async () => {
   cleanup()
   await studioDatabase.projects.clear()
+  await i18n.changeLanguage("en")
 })
 
 describe("ProjectsDialog", () => {
@@ -61,4 +63,29 @@ describe("ProjectsDialog", () => {
     await within(dialog).findByText("No saved projects yet.")
     expect(await studioDatabase.projects.get("saved")).toBeUndefined()
   })
+})
+
+it("localizes the confirmation around an unchanged user project name", async () => {
+  const name = "<img src=x> & {{name}}"
+  await studioDatabase.saveProject({
+    schemaVersion: 1,
+    id: "markup",
+    name,
+    trigger: "click",
+    effects: [],
+  })
+  render(<ProjectsDialog onOpen={vi.fn()} onClose={vi.fn()} />)
+  const dialog = screen.getByRole("dialog", { name: "Projects" })
+  fireEvent.click(await within(dialog).findByRole("button", { name: "Delete " + name }))
+  const strong = dialog.querySelector("strong")
+  expect(strong?.textContent).toBe(name)
+  expect(strong?.parentElement?.textContent).toBe("Delete " + name + " from this browser?")
+  expect(dialog.querySelector("img")).toBeNull()
+  await act(async () => {
+    await i18n.changeLanguage("ja")
+  })
+  expect(dialog.querySelector("strong")?.parentElement?.textContent).toBe(
+    "このブラウザーから " + name + " を削除しますか？",
+  )
+  expect(dialog.querySelector("img")).toBeNull()
 })

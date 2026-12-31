@@ -3,7 +3,7 @@ import { render, fireEvent, screen, within, cleanup } from "@testing-library/rea
 import { afterEach, expect, test, vi } from "vitest"
 import { createLayer } from "@dopamine-studio/schema"
 import { Inspector } from "@/editor/Inspector"
-import { updatePreferences } from "@/preferences"
+import { i18n } from "@/i18n"
 afterEach(cleanup)
 test("rejects invalid keyframes, applies valid values", () => {
   const change = vi.fn()
@@ -18,8 +18,8 @@ test("rejects invalid keyframes, applies valid values", () => {
   expect(change.mock.calls[0][0].config.keyframes).toEqual([1, 2, 1])
 })
 
-test("translates option labels without changing their stored values or user names", () => {
-  updatePreferences({ language: "ja" })
+test("translates option labels without changing their stored values or user names", async () => {
+  await i18n.changeLanguage("ja")
   const change = vi.fn()
   const layer = { ...createLayer("motion"), name: "Chosen by user" }
   const view = render(<Inspector layer={layer} change={change} />)
@@ -41,6 +41,6 @@ test("translates option labels without changing their stored values or user name
     )
   } finally {
     view.unmount()
-    updatePreferences({ language: "en" })
+    await i18n.changeLanguage("en")
   }
 })

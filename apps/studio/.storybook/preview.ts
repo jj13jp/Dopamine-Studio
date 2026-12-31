@@ -1,4 +1,5 @@
 import type { Preview } from "@storybook/react-vite"
+import "@/i18n"
 
 import "@fontsource-variable/geist"
 import "@fontsource-variable/geist-mono"

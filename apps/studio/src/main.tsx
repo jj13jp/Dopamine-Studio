@@ -22,19 +22,16 @@ import {
   Sun,
 } from "lucide-react"
 import { useOpen } from "@/actions"
-import {
-  useTranslation,
-  syncPreferencesToDocument,
-  updatePreferences,
-  useLanguage,
-  useTheme,
-} from "@/preferences"
+import { useTranslation } from "react-i18next"
+import { normalizeLanguage } from "@/appearanceStorage"
+import { syncAppearanceToDocument, updateTheme, useTheme } from "@/preferences"
 
 import { useStudio } from "@/project/store"
 import { Gallery } from "@/gallery/Gallery"
 import { Button } from "@/ui/Button"
 import "@fontsource-variable/geist"
 import "@fontsource-variable/geist-mono"
+import "@/i18n"
 import "@/style.css"
 
 const Projects = lazy(async () => ({
@@ -42,8 +39,8 @@ const Projects = lazy(async () => ({
 }))
 const Editor = lazy(async () => ({ default: (await import("@/editor/Editor")).Editor }))
 function Shell() {
-  const language = useLanguage()
-  const t = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = normalizeLanguage(i18n.resolvedLanguage)
   const theme = useTheme()
   const nextTheme = theme === "dark" ? "light" : "dark"
   const nextLanguage = language === "en" ? "ja" : "en"
@@ -122,7 +119,7 @@ function Shell() {
               className="icon language-toggle"
               title={languageLabel}
               aria-label={languageLabel}
-              onClick={() => updatePreferences({ language: nextLanguage })}
+              onClick={() => void i18n.changeLanguage(nextLanguage)}
             >
               {language}
             </button>
@@ -131,7 +128,7 @@ function Shell() {
               className="icon"
               title={themeLabel}
               aria-label={themeLabel}
-              onClick={() => updatePreferences({ theme: nextTheme })}
+              onClick={() => updateTheme(nextTheme)}
             >
               {nextTheme === "light" ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
             </button>
@@ -159,7 +156,7 @@ function Shell() {
   )
 }
 function StudioRoute() {
-  const t = useTranslation()
+  const { t } = useTranslation()
   return (
     <Suspense fallback={t("shell.loadingStudio")}>
       <Editor />
@@ -178,7 +175,7 @@ const router = createRouter({
     }),
   ]),
 })
-const unsubscribe = syncPreferencesToDocument()
+const unsubscribe = syncAppearanceToDocument()
 import.meta.hot?.dispose(unsubscribe)
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

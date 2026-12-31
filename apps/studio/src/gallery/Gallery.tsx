@@ -1,6 +1,7 @@
-import { en, getTranslator, hasKey, type Translator } from "@/i18n"
+import type { TFunction } from "i18next"
+import { en, i18n, hasKey } from "@/i18n"
 import { useEffect, useState } from "react"
-import { useTranslation, useLanguage } from "@/preferences"
+import { useTranslation } from "react-i18next"
 import {
   Bookmark,
   Search,
@@ -19,15 +20,15 @@ import { localizeProjectStatus } from "@/project/status"
 import { Share, useOpen } from "@/actions"
 import { Target, theme } from "@/gallery/Target"
 import { Wave } from "@/gallery/Wave"
-function presetName(t: Translator, project: Project) {
+function presetName(t: TFunction, project: Project) {
   return hasKey(en.gallery.presetNames, project.id)
     ? t(`gallery.presetNames.${project.id}`)
     : project.name
 }
-function categoryName(t: Translator, category: string) {
+function categoryName(t: TFunction, category: string) {
   return hasKey(en.gallery.categories, category) ? t(`gallery.categories.${category}`) : category
 }
-const japanese = getTranslator("ja")
+const japanese = i18n.getFixedT("ja")
 const repository: string | undefined = import.meta.env.VITE_REPOSITORY_URL
 const demo: Project = {
   ...presets[1].project,
@@ -40,7 +41,7 @@ const demo: Project = {
   ),
 }
 function Preview({ project, hero = false }: { project: Project; hero?: boolean }) {
-  const t = useTranslation()
+  const { t } = useTranslation()
   const name = presetName(t, project)
   const sound = useStudio((s) => s.sound),
     reducedMotion = useStudio((s) => s.reducedMotion)
@@ -77,8 +78,7 @@ function Preview({ project, hero = false }: { project: Project; hero?: boolean }
 }
 const categories = ["All", ...new Set(presets.map((p) => p.category)), "Saved"]
 export function Gallery() {
-  const language = useLanguage()
-  const t = useTranslation()
+  const { t } = useTranslation()
   const [category, filter] = useState("All"),
     [query, search] = useState("")
   const [shared, share] = useState<Project>()
@@ -107,7 +107,7 @@ export function Gallery() {
     <main className="wrap home">
       {status.startsWith("Could not") && (
         <p role="alert">
-          {localizeProjectStatus(language, status)}
+          {localizeProjectStatus(t, status)}
           {t("gallery.backupHint")}
         </p>
       )}

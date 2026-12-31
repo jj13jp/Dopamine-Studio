@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react"
-import { useTranslation, useLanguage } from "@/preferences"
+import { useTranslation } from "react-i18next"
 import { Play, Square } from "lucide-react"
 import { useEffectPlayer } from "@dopamine-studio/react"
 import { duration, type Layer, type Project } from "@dopamine-studio/schema"
@@ -18,8 +18,7 @@ function Track({
   change: (l: Layer) => void
   select: () => void
 }) {
-  const language = useLanguage()
-  const t = useTranslation()
+  const { t } = useTranslation()
   const begin = useStudio((s) => s.begin),
     commit = useStudio((s) => s.commit)
   const drag = useRef<{
@@ -66,14 +65,14 @@ function Track({
           commit()
         }}
       >
-        {layerLabel(language, layer)}
+        {layerLabel(t, layer)}
         <i title={t("playback.resizeDuration")} />
       </button>
     </div>
   )
 }
 export function Playback({ project, select }: { project: Project; select: (id: string) => void }) {
-  const t = useTranslation()
+  const { t } = useTranslation()
   const sound = useStudio((s) => s.sound),
     reducedMotion = useStudio((s) => s.reducedMotion),
     edit = useStudio((s) => s.edit)

@@ -3,7 +3,8 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import type { Project } from "@dopamine-studio/schema"
 import { ExportDialog } from "@/export/ExportDialog"
-import { updatePreferences } from "@/preferences"
+import { i18n } from "@/i18n"
+import { updateTheme } from "@/preferences"
 
 const project: Project = {
   schemaVersion: 1,
@@ -32,9 +33,10 @@ beforeEach(() => {
   }
 })
 
-afterEach(() => {
+afterEach(async () => {
   cleanup()
-  updatePreferences({ language: "en", theme: "dark" })
+  await i18n.changeLanguage("en")
+  updateTheme("dark")
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
   Reflect.deleteProperty(navigator, "clipboard")
@@ -42,7 +44,7 @@ afterEach(() => {
 
 describe("ExportDialog", () => {
   it("translates dialog controls independently of the output language", async () => {
-    updatePreferences({ language: "ja" })
+    await i18n.changeLanguage("ja")
     const writeText = vi.fn().mockResolvedValue(undefined)
     Object.defineProperty(navigator, "clipboard", {
       configurable: true,

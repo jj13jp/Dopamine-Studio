@@ -2,11 +2,11 @@ import { lazy, Suspense } from "react"
 import { useNavigate } from "@tanstack/react-router"
 import { presets } from "@dopamine-studio/presets"
 import type { Project } from "@dopamine-studio/schema"
-import { useTranslation } from "@/preferences"
+import { useTranslation } from "react-i18next"
 import { useStudio } from "@/project/store"
 const Export = lazy(async () => ({ default: (await import("@/export/ExportDialog")).ExportDialog }))
 export function Share({ project, onClose }: { project: Project; onClose: () => void }) {
-  const t = useTranslation()
+  const { t } = useTranslation()
   return (
     <Suspense fallback={t("shell.loadingExport")}>
       <Export project={project} onClose={onClose} />

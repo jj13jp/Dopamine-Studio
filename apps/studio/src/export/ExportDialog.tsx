@@ -11,7 +11,8 @@ import {
 } from "@dopamine-studio/exporter"
 import type { Project } from "@dopamine-studio/schema"
 
-import { useTranslation, useTheme } from "@/preferences"
+import { useTranslation } from "react-i18next"
+import { useTheme } from "@/preferences"
 import "@/export/ExportDialog.css"
 
 const formats = [
@@ -39,7 +40,7 @@ const previewStyles = {
 
 function CodePreview({ content, format }: { content: string; format: ExportFormat }) {
   const theme = useTheme()
-  const t = useTranslation()
+  const { t } = useTranslation()
   const previewLabel = t("export.exportPreview")
   const host = useRef<HTMLDivElement>(null)
   const view = useRef<EditorView>(null)
@@ -87,7 +88,7 @@ interface ExportDialogProps {
 }
 
 export function ExportDialog({ project, onClose }: ExportDialogProps) {
-  const t = useTranslation()
+  const { t } = useTranslation()
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const [format, setFormat] = useState<ExportFormat>("markdown")

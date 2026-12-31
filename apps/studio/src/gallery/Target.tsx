@@ -10,7 +10,7 @@ import {
   MousePointer2,
   Sparkles,
 } from "lucide-react"
-import { useTranslation } from "@/preferences"
+import { useTranslation } from "react-i18next"
 import type { Project } from "@dopamine-studio/schema"
 import { presets } from "@dopamine-studio/presets"
 import type { CSSProperties } from "react"
@@ -20,7 +20,7 @@ export function theme(project: Project) {
   return { className: "target " + id, style: { "--tint": color } as CSSProperties }
 }
 export function Target({ project }: { project: Project }) {
-  const t = useTranslation()
+  const { t } = useTranslation()
   const counter = project.effects.find((l) => l.enabled && l.type === "counter")
   const value =
     counter?.type === "counter" ? <span data-counter="">{counter.config.from}</span> : null

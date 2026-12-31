@@ -4,7 +4,8 @@ import { projectSchema, type Project } from "@dopamine-studio/schema"
 import { studioDatabase, type ProjectRecord } from "@/project/database"
 import { importProject } from "@/project/import"
 import { useStudio } from "@/project/store"
-import { useTranslation, useLanguage } from "@/preferences"
+import { Trans, useTranslation } from "react-i18next"
+import { normalizeLanguage } from "@/appearanceStorage"
 import "@/project/projects.css"
 
 interface ProjectsDialogProps {
@@ -18,8 +19,8 @@ const dateFormats = {
 }
 
 export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
-  const language = useLanguage()
-  const t = useTranslation()
+  const { t, i18n } = useTranslation()
+  const language = normalizeLanguage(i18n.resolvedLanguage)
   const headingId = useId()
   const nameId = useId()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -120,11 +121,6 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
     import: importError,
   }
 
-  // Preserve the emphasized project name without hard-coding the sentence order in JSX.
-  const [deletePrefix, deleteSuffix] = t("projects.deleteConfirmation", { name: "\u0000" }).split(
-    "\u0000",
-  )
-
   return (
     <dialog
       ref={dialog}
@@ -153,9 +149,11 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
         {deleting ? (
           <div className="projects-dialog__confirm">
             <p>
-              {deletePrefix}
-              <strong>{deleting.project.name}</strong>
-              {deleteSuffix}
+              <Trans
+                t={t}
+                i18nKey="projects.deleteConfirmation"
+                components={{ projectName: <strong>{deleting.project.name}</strong> }}
+              />
             </p>
             <div className="projects-dialog__actions">
               <button type="button" disabled={busy} onClick={() => setDeleting(null)} autoFocus>

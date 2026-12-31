@@ -1,15 +1,13 @@
-import { getTranslator, type Language } from "@/i18n"
+import type { TFunction } from "i18next"
 import { DragDropProvider } from "@dnd-kit/react"
-import { useTranslation, useLanguage } from "@/preferences"
+import { useTranslation } from "react-i18next"
 import { useSortable, isSortable } from "@dnd-kit/react/sortable"
 import { GripVertical, Eye, EyeOff, Copy, Trash2 } from "lucide-react"
 import { createLayer, type Layer } from "@dopamine-studio/schema"
 const types = ["motion", "particles", "glow", "sound", "counter"] as const
-export function layerLabel(language: Language, layer: Layer) {
+export function layerLabel(t: TFunction, layer: Layer) {
   const defaultName = layer.type[0].toUpperCase() + layer.type.slice(1)
-  return layer.name === defaultName
-    ? getTranslator(language)(`layers.defaultNames.${layer.type}`)
-    : layer.name
+  return layer.name === defaultName ? t(`layers.defaultNames.${layer.type}`) : layer.name
 }
 type Props = {
   layers: Layer[]
@@ -25,9 +23,8 @@ function Row({
   update,
   layers,
 }: Props & { layer: Layer; index: number }) {
-  const language = useLanguage()
-  const t = useTranslation()
-  const name = layerLabel(language, layer)
+  const { t } = useTranslation()
+  const name = layerLabel(t, layer)
   const { ref, handleRef } = useSortable({ id: layer.id, index })
   return (
     <div ref={ref} className={"layer " + layer.type} data-active={selected === layer.id}>
@@ -50,7 +47,7 @@ function Row({
   )
 }
 export function Layers(props: Props) {
-  const t = useTranslation()
+  const { t } = useTranslation()
   const { layers, selected, select, update } = props
   const item = layers.find((l) => l.id === selected)
   function add(layer: Layer) {

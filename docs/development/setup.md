@@ -19,10 +19,10 @@
 
 ## 多言語化
 
-Studio の表示文言は i18next の同梱リソースで管理する。英語は `apps/studio/src/i18n/locales/en.ts`、日本語は `apps/studio/src/i18n/locales/ja.ts`。キーは画面や用途ごとの意味名とし、追加・変更時は両方を更新する。英語リソースから翻訳キーの型を推論するため、翻訳キーの誤記や日本語側の不足は型検査で検出し、テストでもキーと補間変数の一致を確認する。
+Studio の表示文言は react-i18next / i18next の同梱リソースで管理する。英語は `apps/studio/src/i18n/locales/en.ts`、日本語は `apps/studio/src/i18n/locales/ja.ts`。キーは画面や用途ごとの意味名とし、追加・変更時は両方を更新する。英語リソースから翻訳キーの型を推論するため、翻訳キーの誤記や日本語側の不足は型検査で検出し、テストでもキーと補間変数の一致を確認する。
 
-- React の表示では `useTranslation()`（`@/preferences`）から取得した `t("editor.undo")` を使う。動的な文言は `t("layers.moveLayer", { name })` のように補間する。
-- UI 外では `@/i18n` の `getTranslator(language)` を利用する。言語設定は既存の Zustand / localStorage を唯一の情報源とし、i18next 側に別の設定を保持しない。
-- リソースは静的にバンドルし、外部サービス・翻訳バックエンド・自動言語検出は使用しない。初期言語 en と利用者が選んだ ja/en の保存方法は変わらない。
+- React の表示では `react-i18next` の `const { t } = useTranslation()` を使う。動的な文言は `t("layers.moveLayer", { name })` のように補間し、JSX を含む翻訳には標準の `Trans` を使う。
+- `@/i18n` で共有インスタンスを `initReactI18next` に登録する。表示言語の変更は `i18n.changeLanguage(language)`、現在の言語は `i18n.resolvedLanguage`。現在の言語は i18next が管理し、Zustand はテーマのみを管理する。UI 外の明示言語による検索・取り込みは `i18n.getFixedT(language)` を使う。
+- リソースは静的にバンドルし、外部サービス・翻訳バックエンド・自動言語検出は使用しない。初期言語は en。言語イベントとテーマ更新は共通の appearanceStorage を通して、既存の localStorage キー・形式に保存する。Storybook も同じ i18next 初期化を読み込む。
 - プロジェクト名、レイヤーの保存値、エクスポート用の言語指定は UI 言語と独立させる。表示文言とドメインデータを混同しない。
-- 公式 API: [i18next](https://www.i18next.com/overview/api)・[TypeScript](https://www.i18next.com/overview/typescript)。
+- 公式 API: [react-i18next](https://react.i18next.com/latest/usetranslation-hook)・[i18next](https://www.i18next.com/overview/api)・[TypeScript](https://www.i18next.com/overview/typescript)。

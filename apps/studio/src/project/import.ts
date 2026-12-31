@@ -1,12 +1,13 @@
 import { presets } from "@dopamine-studio/presets"
 import { projectSchema, type Project } from "@dopamine-studio/schema"
 
-import { getTranslator, type Language } from "@/i18n"
+import { i18n } from "@/i18n"
+import type { Language } from "@/appearanceStorage"
 
 export const maxImportBytes = 1_000_000
 
 export async function importProject(file: Blob, language: Language = "en"): Promise<Project> {
-  const t = getTranslator(language)
+  const t = i18n.getFixedT(language)
   if (file.size > maxImportBytes) throw new Error(t("import.sizeLimit"))
 
   const text = await file.text()

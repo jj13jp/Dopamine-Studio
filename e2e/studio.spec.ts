@@ -68,6 +68,24 @@ test("editing a visual track immediately previews its new values without audio",
   await expect(page.getByLabel("Play preview")).toHaveCSS("transform", /matrix\(1\.8/)
 })
 
+test("changing a slider replaces a rejected numeric draft with the current value", async ({
+  page,
+}) => {
+  await page.goto("/")
+  await page.getByRole("button", { name: "Edit Success Burst" }).click()
+  const duration = page.getByRole("spinbutton", { name: "Duration (ms)", exact: true })
+  const slider = page.getByRole("slider", { name: /Duration/ })
+  await duration.fill("5")
+  await duration.press("Enter")
+  await expect(page.getByRole("alert")).toHaveText("Invalid value. Press Esc to reset.")
+  const next = String(Number(await slider.inputValue()) + 1)
+  await slider.press("ArrowRight")
+  await expect(duration).toHaveValue(next)
+  await expect(page.getByRole("alert")).toHaveCount(0)
+  await page.getByRole("button", { name: "Undo" }).click()
+  await expect(duration).toHaveValue(String(Number(next) - 1))
+})
+
 test("closing export returns focus to the gallery and Studio launch buttons", async ({ page }) => {
   await page.goto("/")
   const dialog = page.getByRole("dialog", { name: "Export effect" })

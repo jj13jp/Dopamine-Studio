@@ -57,31 +57,29 @@ export function Field({
   numeric?: boolean
 }) {
   const { t } = useTranslation()
-  const [draft, set] = useState<string>()
-  const [invalid, error] = useState(false)
+  const [draft, setDraft] = useState<{ text: string; source: string; invalid: boolean }>()
+  if (draft && draft.source !== value) setDraft(undefined)
   return (
     <label className="field">
       <span className="field-label">{title}</span>
       <input
         aria-label={title}
         type={numeric ? "number" : "text"}
-        value={draft ?? value}
-        onChange={(e) => set(e.target.value)}
+        value={draft?.text ?? value}
+        onChange={(e) =>
+          setDraft({ text: e.target.value, source: value, invalid: draft?.invalid ?? false })
+        }
         onKeyDown={(e) => {
           if (e.key === "Enter") e.currentTarget.blur()
-          if (e.key === "Escape") {
-            set(undefined)
-            error(false)
-          }
+          if (e.key === "Escape") setDraft(undefined)
         }}
         onBlur={() => {
-          if (draft === undefined) return
-          const valid = !!draft.trim() && save(draft.trim())
-          error(!valid)
-          if (valid) set(undefined)
+          if (!draft) return
+          const text = draft.text.trim()
+          setDraft(text && save(text) ? undefined : { ...draft, invalid: true })
         }}
       />
-      {invalid && <span role="alert">{t("inspector.invalidValue")}</span>}
+      {draft?.invalid && <span role="alert">{t("inspector.invalidValue")}</span>}
     </label>
   )
 }

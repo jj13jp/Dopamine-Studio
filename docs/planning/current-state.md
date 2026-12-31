@@ -7,6 +7,6 @@ Phase 6 までのローカル MVP を実装。共通スキーマ、Runtime、Rea
 - 整形・静的解析は [Biome](../development/setup.md) に移行。JS / TS / JSX はダブルクォートと必要時のみのセミコロンを適用。
 - 初期 MVP 検証済み — frozen install、型検査、Lint、Vitest 32 件、ワークスペースと Storybook のビルド。本番 E2E は Chromium・Firefox・WebKit 合計 37 件成功。クリップボード読み取りは Chromium だけで検証し、他 2 件は対象外。
 - 解決済み — 保存前のお気に入り表示、再生中の設定変更による表示残り、視覚レイヤー変更時の即時プレビュー。再発防止テストあり。
-- `origin` は設定済み。GitHub Actions の `Studio quality` は [翻訳移行前の `main`](https://github.com/jj13jp/Dopamine-Studio/actions/runs/52866391396) で成功。公開デモとパッケージ配布は保留。許可なく push・公開・履歴変更しない。将来案は [開発ガイド](../README.md) を参照。
+- `origin` は設定済み。GitHub Actions の `Studio quality` は [翻訳移行後の `main`](https://github.com/jj13jp/Dopamine-Studio/actions/runs/52995859763) で成功。CI の Node.js 20 非推奨警告に対応し、チェックアウト、mise セットアップ、失敗時の成果物アップロードを Node.js 24 対応版に更新した。公開デモとパッケージ配布は保留。許可なく push・公開・履歴変更しない。将来案は [開発ガイド](../README.md) を参照。
 
 [契約](../architecture/schema.md)・[MVP](../specs/studio.md)・[ADR](../adr/0001-studio.md)・[検証](../development/setup.md)

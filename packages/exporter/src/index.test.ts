@@ -2,7 +2,7 @@ import { resolve } from "node:path"
 import ts from "typescript"
 import { describe, expect, it } from "vitest"
 import { exportEffect, supportsCss } from "@dopamine-studio/exporter"
-import { projectSchema, type Project } from "@dopamine-studio/schema"
+import { createLayer, projectSchema, type Project } from "@dopamine-studio/schema"
 
 const project: Project = {
   schemaVersion: 1,
@@ -107,5 +107,13 @@ describe("exportEffect", () => {
 
   it("validates the project before exporting", () => {
     expect(() => exportEffect({ ...project, id: "break}out" }, "json")).toThrow()
+  })
+
+  it("exports only motion to CSS when the other enabled layers are sounds", () => {
+    const withSound = { ...project, effects: [...project.effects, createLayer("sound")] }
+    const withGlow = { ...withSound, effects: [...withSound.effects, createLayer("glow")] }
+    expect(supportsCss(withSound)).toBe(true)
+    expect(exportEffect(withSound, "css")).toEqual(exportEffect(project, "css"))
+    expect(supportsCss(withGlow)).toBe(false)
   })
 })

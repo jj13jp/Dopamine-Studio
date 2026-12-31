@@ -27,8 +27,8 @@ const formats = {
 type MotionLayer = Extract<Layer, { type: "motion" }>
 
 function getCssLayer(project: Project): MotionLayer | undefined {
-  const enabled = project.effects.filter((layer) => layer.enabled)
-  return enabled.length === 1 && enabled[0].type === "motion" ? enabled[0] : undefined
+  const visuals = project.effects.filter((layer) => layer.enabled && layer.type !== "sound")
+  return visuals.length === 1 && visuals[0].type === "motion" ? visuals[0] : undefined
 }
 
 export function supportsCss(project: Project): boolean {
@@ -217,7 +217,9 @@ const motionDeclarations: Record<MotionLayer["config"]["property"], (value: numb
 
 function buildCss(project: Project): string {
   const layer = getCssLayer(project)
-  if (!layer) throw new Error("CSS export requires a single enabled motion layer.")
+  if (!layer) {
+    throw new Error("CSS export requires a single enabled motion layer as the only visual layer.")
+  }
   const { property, easing, keyframes } = layer.config
   const name = `dopamine-${project.id}`
   const frames = keyframes.map((value, index) => {

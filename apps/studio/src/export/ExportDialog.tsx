@@ -104,6 +104,9 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
   const request = useRef(0)
   const cssAvailable = useMemo(() => supportsCss(project), [project])
   const selectedFormat = format === "css" && !cssAvailable ? "markdown" : format
+  const omitsSound =
+    selectedFormat === "css" &&
+    project.effects.some((layer) => layer.enabled && layer.type === "sound")
   const file = useMemo(
     () => exportEffect(project, selectedFormat, selectedFormat === "markdown" ? options : {}),
     [project, selectedFormat, options],
@@ -284,7 +287,10 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
         )}
 
         <section className="ds-export-output" aria-label={t("export.generatedOutput")}>
-          <div className="ds-export-filename">{file.filename}</div>
+          <div className="ds-export-filename">
+            {file.filename}
+            {omitsSound && <p className="ds-export-css-note">{t("export.cssOmitsSound")}</p>}
+          </div>
           <CodePreview content={file.content} format={selectedFormat} />
         </section>
       </div>

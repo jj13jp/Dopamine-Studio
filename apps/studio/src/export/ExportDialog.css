@@ -200,6 +200,14 @@
   min-height: 0;
 }
 
+.ds-export .ds-export-css-note {
+  font:
+    0.75rem / 1.4 "Geist Variable",
+    system-ui,
+    sans-serif;
+  white-space: normal;
+}
+
 .ds-export .ds-export-footer {
   flex-wrap: wrap;
   justify-content: flex-end;

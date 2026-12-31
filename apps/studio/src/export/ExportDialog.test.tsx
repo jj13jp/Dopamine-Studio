@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import type { Project } from "@dopamine-studio/schema"
+import { createLayer, type Project } from "@dopamine-studio/schema"
 import { ExportDialog } from "@/export/ExportDialog"
 import { i18n } from "@/i18n"
 import { updateTheme } from "@/preferences"
@@ -78,6 +78,18 @@ describe("ExportDialog", () => {
     await waitFor(() => expect(screen.getByRole("status").textContent).toMatch(/copied/i))
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining("Complete task button"))
     expect(writeText).toHaveBeenCalledWith(expect.stringContaining("Only after the action fails"))
+  })
+
+  it("explains in both languages that CSS omits the enabled sound layers", async () => {
+    const withSound = { ...project, effects: [createLayer("motion"), createLayer("sound")] }
+    render(<ExportDialog project={withSound} onClose={vi.fn()} />)
+    const css = screen.getByRole<HTMLButtonElement>("button", { name: "CSS" })
+    expect(css.disabled).toBe(false)
+    expect(screen.queryByText("Sound layers are omitted from CSS exports.")).toBeNull()
+    fireEvent.click(css)
+    expect(screen.getByText("Sound layers are omitted from CSS exports.")).toBeDefined()
+    await i18n.changeLanguage("ja")
+    expect(await screen.findByText("CSS 書き出しでは音声レイヤーを省略します。")).toBeDefined()
   })
 
   it("switches formats, offers a JSON download after copy fails and closes with Escape", async () => {

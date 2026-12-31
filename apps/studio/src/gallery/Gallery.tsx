@@ -12,7 +12,7 @@ import {
   Play,
   Check,
 } from "lucide-react"
-import { presets } from "@dopamine-studio/presets"
+import { demoProject, presets } from "@dopamine-studio/presets"
 import { useEffectPlayer } from "@dopamine-studio/react"
 import type { Project } from "@dopamine-studio/schema"
 import { useStudio } from "@/project/store"
@@ -30,19 +30,9 @@ function categoryName(t: TFunction, category: string) {
 }
 const japanese = i18n.getFixedT("ja")
 const repository: string | undefined = import.meta.env.VITE_REPOSITORY_URL
-const demo: Project = {
-  ...presets[1].project,
-  effects: presets[1].project.effects.map((l) =>
-    l.type === "particles"
-      ? { ...l, config: { ...l.config, count: 120, color: "#bd91ff", speed: 330, shape: "star" } }
-      : l.type === "glow"
-        ? { ...l, config: { ...l.config, color: "#9862ff" } }
-        : l,
-  ),
-}
 function Preview({ project, hero = false }: { project: Project; hero?: boolean }) {
   const { t } = useTranslation()
-  const name = presetName(t, project)
+  const name = hero ? t("gallery.tryEffect") : presetName(t, project)
   const sound = useStudio((s) => s.sound),
     reducedMotion = useStudio((s) => s.reducedMotion)
   const [playing, set] = useState(false)
@@ -125,7 +115,7 @@ export function Gallery() {
         </div>
         <div className="art">
           <Wave />
-          <Preview project={demo} hero />
+          <Preview project={demoProject} hero />
         </div>
       </section>
       <section aria-label={t("gallery.presetGallery")}>

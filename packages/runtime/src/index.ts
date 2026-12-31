@@ -307,7 +307,8 @@ function scheduleSound(
   const envelope = audio.createGain()
   const start = audio.currentTime + Math.max(0, -localMs) / 1000
   const end = start + remainingMs / 1000
-  const attack = start + Math.min(0.015, (end - start) / 2)
+  // Short impacts need a quick onset. Let longer tones ring out more softly.
+  const attack = start + Math.min(0.012, (end - start) * 0.045)
   const { wave, frequency, endFrequency, volume } = layer.config
   oscillator.type = wave
   const initialFrequency =
@@ -315,7 +316,10 @@ function scheduleSound(
   oscillator.frequency.setValueAtTime(initialFrequency, start)
   oscillator.frequency.linearRampToValueAtTime(endFrequency, end)
   envelope.gain.setValueAtTime(0, start)
-  envelope.gain.linearRampToValueAtTime(volume * gainScale, attack)
+  const peak = volume * gainScale
+  envelope.gain.linearRampToValueAtTime(peak, attack)
+  envelope.gain.linearRampToValueAtTime(peak * 0.36, attack + (end - attack) * 0.32)
+  envelope.gain.linearRampToValueAtTime(peak * 0.09, attack + (end - attack) * 0.7)
   envelope.gain.linearRampToValueAtTime(0, end)
   oscillator.connect(envelope)
   envelope.connect(audio.destination)

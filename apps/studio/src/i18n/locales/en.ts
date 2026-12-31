@@ -30,6 +30,11 @@ export const en = {
     inspector: "Inspector",
     layerName: "Layer name",
     slider: "{{title}} slider",
+    auditionSound: "Audition sound",
+    stopAudition: "Stop audition",
+    auditionMuted: "Sound is muted. Enable it, then audition this layer.",
+    auditionDisabled: "Enable this layer to audition it.",
+    auditionZeroVolume: "Raise the volume above 0 to audition this layer.",
     fields: {
       startMs: "Start (ms)",
       durationMs: "Duration (ms)",
@@ -104,6 +109,8 @@ export const en = {
     space: "Space",
     timeline: "Timeline",
     seekVisualPreview: "Seek visual preview",
+    soundMuted: "Preview sound is muted.",
+    noAudibleSound: "Enable a sound layer and set its volume above zero to play it.",
   },
   gallery: {
     tryEffect: "Try effect",

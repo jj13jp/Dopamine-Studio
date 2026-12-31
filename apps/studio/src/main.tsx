@@ -116,7 +116,6 @@ function Shell() {
               className="icon"
               title={soundLabel}
               aria-label={soundLabel}
-              aria-pressed={sound}
               onClick={toggleSound}
             >
               {sound ? <Volume2 /> : <VolumeX />}

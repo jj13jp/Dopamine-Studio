@@ -168,17 +168,28 @@
   top: 16px;
   color: light-dark(#514461, #a9a9bc);
 }
+.preview-sound-status {
+  position: absolute;
+  inset: 38px 20px auto;
+  color: light-dark(#514461, #a9a9bc);
+}
 .preview:before {
   mask-image: none;
 }
 .transport {
   position: absolute;
   bottom: 22px;
+  max-width: calc(100% - 16px);
+  flex-wrap: wrap;
+  justify-content: center;
   padding: 5px 14px 5px 5px;
   border: 1px solid light-dark(#c8bdd5, #393941);
   border-radius: 12px;
   background: light-dark(#fff, #19191f);
   color: var(--muted);
+}
+.transport button + button {
+  border-color: var(--line);
 }
 .timeline {
   padding: 15px 20px;
@@ -319,4 +330,16 @@
   .editor input[type="range"] {
     height: 36px;
   }
+}
+.sound-audition {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-top: 20px;
+}
+.sound-audition button {
+  min-height: 44px;
+}
+.sound-audition p {
+  color: var(--muted);
 }

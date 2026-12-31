@@ -1,9 +1,11 @@
-import { useState } from "react"
+import { useEffect, useId, useMemo, useState } from "react"
 import type { TFunction } from "i18next"
 import { en, hasKey } from "@/i18n"
 import { useTranslation } from "react-i18next"
-import { layerSchema, type Layer } from "@dopamine-studio/schema"
+import { useEffectPlayer } from "@dopamine-studio/react"
+import { layerSchema, type Layer, type Project } from "@dopamine-studio/schema"
 import { useStudio } from "@/project/store"
+import { Button } from "@/ui/Button"
 
 const choices: Record<string, string[]> = {
   property: ["scale", "x", "y", "rotate", "opacity"],
@@ -83,6 +85,67 @@ export function Field({
     </label>
   )
 }
+
+function SoundAudition({ layer }: { layer: Extract<Layer, { type: "sound" }> }) {
+  const { t } = useTranslation()
+  const sound = useStudio((state) => state.sound)
+  const toggleSound = useStudio((state) => state.toggleSound)
+  const [playing, setPlaying] = useState(false)
+  const hintId = useId()
+  const effect = useMemo<Project>(
+    () => ({
+      schemaVersion: 1,
+      id: layer.id,
+      name: layer.name,
+      trigger: "click",
+      effects: [{ ...layer, startMs: 0 }],
+    }),
+    [layer],
+  )
+  const { ref, play, cancel } = useEffectPlayer<HTMLButtonElement>(effect, {
+    sound,
+    onComplete: () => setPlaying(false),
+  })
+
+  useEffect(() => setPlaying(false), [effect, sound])
+
+  const canAudition = layer.enabled && layer.config.volume > 0
+  let hint: string | undefined
+  if (!layer.enabled) hint = t("inspector.auditionDisabled")
+  else if (!layer.config.volume) hint = t("inspector.auditionZeroVolume")
+  else if (!sound) hint = t("inspector.auditionMuted")
+
+  function handleAudition() {
+    if (!canAudition) return
+    if (!sound) {
+      toggleSound()
+      return
+    }
+    if (playing) cancel()
+    else play()
+    setPlaying(!playing)
+  }
+
+  return (
+    <div className="sound-audition">
+      <Button
+        ref={ref}
+        type="button"
+        disabled={!canAudition}
+        aria-describedby={hint ? hintId : undefined}
+        onClick={handleAudition}
+      >
+        {!sound && canAudition
+          ? t("shell.enableSound")
+          : playing
+            ? t("inspector.stopAudition")
+            : t("inspector.auditionSound")}
+      </Button>
+      {hint && <p id={hintId}>{hint}</p>}
+    </div>
+  )
+}
+
 export function Inspector({ layer, change }: { layer: Layer; change: (next: Layer) => void }) {
   const { t } = useTranslation()
   const begin = useStudio((s) => s.begin),
@@ -163,6 +226,7 @@ export function Inspector({ layer, change }: { layer: Layer; change: (next: Laye
           </label>
         )
       })}
+      {layer.type === "sound" && <SoundAudition layer={layer} />}
     </aside>
   )
 }

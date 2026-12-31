@@ -34,6 +34,11 @@ export const ja = {
     inspector: "インスペクター",
     layerName: "レイヤー名",
     slider: "{{title}}のスライダー",
+    auditionSound: "サウンドを試聴",
+    stopAudition: "試聴を停止",
+    auditionMuted: "ミュート中です。音を有効にしてから試聴してください。",
+    auditionDisabled: "試聴するにはこのレイヤーを有効にしてください。",
+    auditionZeroVolume: "試聴するには音量を 0 より大きくしてください。",
     fields: {
       startMs: "開始時刻 (ms)",
       durationMs: "長さ (ms)",
@@ -108,6 +113,8 @@ export const ja = {
     space: "スペースキー",
     timeline: "タイムライン",
     seekVisualPreview: "プレビューの再生位置",
+    soundMuted: "プレビューはミュート中です。",
+    noAudibleSound: "再生するには、音レイヤーを有効にして音量を 0 より大きくしてください。",
   },
   gallery: {
     tryEffect: "エフェクトを試す",

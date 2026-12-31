@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type PointerEvent } from "react"
 import { useTranslation } from "react-i18next"
-import { Play, Square } from "lucide-react"
+import { Play, Square, Volume2, VolumeX } from "lucide-react"
 import { useEffectPlayer } from "@dopamine-studio/react"
-import { duration, type Layer, type Project } from "@dopamine-studio/schema"
+import type { Layer, Project } from "@dopamine-studio/schema"
 import { useStudio } from "@/project/store"
 import { layerLabel } from "@/editor/Layers"
 import { Target, theme } from "@/gallery/Target"
@@ -74,12 +74,21 @@ function Track({
 export function Playback({ project, select }: { project: Project; select: (id: string) => void }) {
   const { t } = useTranslation()
   const sound = useStudio((s) => s.sound),
+    toggleSound = useStudio((s) => s.toggleSound),
     reducedMotion = useStudio((s) => s.reducedMotion),
     edit = useStudio((s) => s.edit)
   const [playing, set] = useState(false)
   const cursor = useRef<HTMLInputElement>(null),
     time = useRef<HTMLOutputElement>(null)
-  const end = duration(project)
+  const soundLayers = project.effects.filter((layer) => layer.type === "sound")
+  const hasAudibleSound = soundLayers.some((layer) => layer.enabled && layer.config.volume > 0)
+  const hasVisual = project.effects.some((layer) => layer.enabled && layer.type !== "sound")
+  const canPlay = hasVisual || (sound && hasAudibleSound)
+  let soundStatus: string | undefined
+  if (hasAudibleSound && !sound) soundStatus = t("playback.soundMuted")
+  else if (soundLayers.length && !hasAudibleSound && !hasVisual) {
+    soundStatus = t("playback.noAudibleSound")
+  }
   const span = Math.max(
     1000,
     ...project.effects.map((l) => Math.ceil((l.startMs + l.durationMs) / 500) * 500),
@@ -95,7 +104,7 @@ export function Playback({ project, select }: { project: Project; select: (id: s
     onComplete: () => set(false),
   })
   function play() {
-    if (end) {
+    if (canPlay) {
       set(true)
       player.play()
     }
@@ -121,7 +130,7 @@ export function Playback({ project, select }: { project: Project; select: (id: s
   }, [project, sound, reducedMotion, seek])
   useEffect(() => {
     function space(e: KeyboardEvent) {
-      if (e.code === "Space" && e.target === document.body) {
+      if (e.code === "Space" && e.target === document.body && (playing || canPlay)) {
         e.preventDefault()
         if (playing) stop()
         else play()
@@ -134,16 +143,22 @@ export function Playback({ project, select }: { project: Project; select: (id: s
     <section className="playback">
       <div className="preview">
         <h3>{t("playback.livePreview")}</h3>
+        {soundStatus && (
+          <p className="preview-sound-status" role="status">
+            {soundStatus}
+          </p>
+        )}
         <button
           {...theme(project)}
           aria-label={t("playback.playPreview")}
+          disabled={!canPlay && soundLayers.length > 0}
           ref={player.ref}
           onClick={play}
         >
           <Target project={project} />
         </button>
         <div className="transport">
-          <Button disabled={!end} onClick={playing ? stop : play}>
+          <Button disabled={!canPlay} onClick={playing ? stop : play}>
             {playing ? (
               <>
                 <Square />
@@ -156,7 +171,14 @@ export function Playback({ project, select }: { project: Project; select: (id: s
               </>
             )}
           </Button>
-          <span>{t("playback.space")}</span>
+          {hasAudibleSound ? (
+            <Button type="button" variant="outline" onClick={toggleSound}>
+              {sound ? <Volume2 aria-hidden /> : <VolumeX aria-hidden />}
+              {sound ? t("shell.muteSound") : t("shell.enableSound")}
+            </Button>
+          ) : (
+            <span>{t("playback.space")}</span>
+          )}
         </div>
       </div>
       <section className="timeline">

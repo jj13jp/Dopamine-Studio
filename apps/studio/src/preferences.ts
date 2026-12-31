@@ -1,6 +1,7 @@
 import { create } from "zustand"
+import { getTranslator, type Language } from "@/i18n"
+export type { Language } from "@/i18n"
 
-export type Language = "en" | "ja"
 type Theme = "dark" | "light"
 type Settings = { language: Language; theme: Theme }
 const storageKey = "dopamine-studio:appearance"
@@ -36,11 +37,7 @@ export function syncPreferencesToDocument() {
   const apply = ({ language, theme }: Settings) => {
     document.documentElement.lang = language
     document.documentElement.dataset.theme = theme
-    document.title = localize(
-      language,
-      "Dopamine Studio — Interaction playground",
-      "Dopamine Studio — インタラクション制作ツール",
-    )
+    document.title = getTranslator(language)("shell.documentTitle")
     const themeColor = document.querySelector('meta[name="theme-color"]')
     themeColor?.setAttribute("content", theme === "light" ? "#f7f6fa" : "#0c0c10")
   }
@@ -48,6 +45,4 @@ export function syncPreferencesToDocument() {
   return usePreferences.subscribe(apply)
 }
 
-export function localize(language: Language, english: string, japanese: string) {
-  return language === "ja" ? japanese : english
-}
+export const useTranslation = () => getTranslator(useLanguage())

@@ -11,14 +11,14 @@ import {
 } from "@dopamine-studio/exporter"
 import type { Project } from "@dopamine-studio/schema"
 
-import { localize, useLanguage, useTheme } from "@/preferences"
+import { useTranslation, useTheme } from "@/preferences"
 import "@/export/ExportDialog.css"
 
 const formats = [
-  { id: "markdown", label: "AI Context", japaneseLabel: "AI 向け指示", icon: FileText },
-  { id: "json", label: "JSON", japaneseLabel: "JSON", icon: Braces },
-  { id: "react", label: "React", japaneseLabel: "React", icon: Code2 },
-  { id: "css", label: "CSS", japaneseLabel: "CSS", icon: Code2 },
+  { id: "markdown", icon: FileText },
+  { id: "json", icon: Braces },
+  { id: "react", icon: Code2 },
+  { id: "css", icon: Code2 },
 ] as const
 
 const previewStyles = {
@@ -39,8 +39,8 @@ const previewStyles = {
 
 function CodePreview({ content, format }: { content: string; format: ExportFormat }) {
   const theme = useTheme()
-  const language = useLanguage()
-  const previewLabel = localize(language, "Export preview", "書き出しプレビュー")
+  const t = useTranslation()
+  const previewLabel = t("export.exportPreview")
   const host = useRef<HTMLDivElement>(null)
   const view = useRef<EditorView>(null)
 
@@ -87,8 +87,7 @@ interface ExportDialogProps {
 }
 
 export function ExportDialog({ project, onClose }: ExportDialogProps) {
-  const language = useLanguage()
-  const t = (en: string, ja: string) => localize(language, en, ja)
+  const t = useTranslation()
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
   const [format, setFormat] = useState<ExportFormat>("markdown")
@@ -153,12 +152,9 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
   }
 
   const statusText = {
-    copied: t("Copied to clipboard.", "クリップボードにコピーしました。"),
-    copyFailed: t(
-      "Could not copy. Download the file to save it.",
-      "コピーできませんでした。保存するにはダウンロードしてください。",
-    ),
-    downloaded: t("Download started.", "ダウンロードを開始しました。"),
+    copied: t("export.copied"),
+    copyFailed: t("export.copyFailed"),
+    downloaded: t("export.downloadStarted"),
   }
 
   return (
@@ -173,38 +169,34 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
     >
       <header className="ds-export-header">
         <div>
-          <h2 id={titleId}>{t("Export effect", "エフェクトを書き出す")}</h2>
+          <h2 id={titleId}>{t("export.exportEffect")}</h2>
           <p>{project.name}</p>
         </div>
         <button
           type="button"
           className="ds-export-close"
-          aria-label={t("Close export", "書き出しを閉じる")}
+          aria-label={t("export.closeExport")}
           onClick={onClose}
         >
           <X size={17} aria-hidden />
         </button>
       </header>
 
-      <div className="ds-export-formats" role="group" aria-label={t("Output format", "出力形式")}>
-        {formats.map(({ id, label, japaneseLabel, icon: Icon }) => (
+      <div className="ds-export-formats" role="group" aria-label={t("export.outputFormat")}>
+        {formats.map(({ id, icon: Icon }) => (
           <button
             key={id}
             type="button"
             aria-pressed={selectedFormat === id}
             disabled={id === "css" && !cssAvailable}
-            title={
-              id === "css" && !cssAvailable
-                ? t("Requires one enabled motion layer", "有効なモーションレイヤーが1つ必要です")
-                : undefined
-            }
+            title={id === "css" && !cssAvailable ? t("export.cssRequirement") : undefined}
             onClick={() => {
               clearStatus()
               setFormat(id)
             }}
           >
             <Icon size={14} aria-hidden />
-            {t(label, japaneseLabel)}
+            {t(`export.formats.${id}`)}
           </button>
         ))}
       </div>
@@ -214,32 +206,32 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
           <div
             className="ds-export-settings"
             role="group"
-            aria-label={t("AI context settings", "AI 向け指示の設定")}
+            aria-label={t("export.aiContextSettings")}
           >
             <label className="ds-export-target">
-              {t("Implementation target", "組み込み先")}
+              {t("export.implementationTarget")}
               <input
                 value={options.target}
                 maxLength={240}
-                placeholder={t("e.g. Complete task button", "例：タスクを完了するボタン")}
+                placeholder={t("export.targetPlaceholder")}
                 onChange={(event) => updateOption("target", event.target.value)}
               />
             </label>
             <label>
-              {t("Trigger", "再生のきっかけ")}
+              {t("export.trigger")}
               <select
                 value={options.trigger}
                 onChange={(event) =>
                   updateOption("trigger", event.target.value as Project["trigger"])
                 }
               >
-                <option value="click">{t("Click", "クリック")}</option>
-                <option value="success">{t("Action success", "処理が成功したとき")}</option>
-                <option value="error">{t("Action error", "処理が失敗したとき")}</option>
+                <option value="click">{t("export.click")}</option>
+                <option value="success">{t("export.actionSuccess")}</option>
+                <option value="error">{t("export.actionError")}</option>
               </select>
             </label>
             <label>
-              {t("Framework", "フレームワーク")}
+              {t("export.framework")}
               <select
                 value={options.framework}
                 onChange={(event) =>
@@ -251,7 +243,7 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
               </select>
             </label>
             <label>
-              {t("Language", "出力言語")}
+              {t("export.language")}
               <select
                 value={options.language}
                 onChange={(event) =>
@@ -263,15 +255,15 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
               </select>
             </label>
             <label>
-              {t("Detail level", "詳細度")}
+              {t("export.detailLevel")}
               <select
                 value={options.detail}
                 onChange={(event) =>
                   updateOption("detail", event.target.value as ExportOptions["detail"])
                 }
               >
-                <option value="concise">{t("Concise", "簡潔")}</option>
-                <option value="detailed">{t("Detailed", "詳細")}</option>
+                <option value="concise">{t("export.concise")}</option>
+                <option value="detailed">{t("export.detailed")}</option>
               </select>
             </label>
             <label className="ds-export-check">
@@ -280,12 +272,12 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
                 checked={options.runtime}
                 onChange={(event) => updateOption("runtime", event.target.checked)}
               />
-              {t("Use Dopamine Runtime", "Dopamine Runtime を使う")}
+              {t("export.useDopamineRuntime")}
             </label>
           </div>
         )}
 
-        <section className="ds-export-output" aria-label={t("Generated output", "生成結果")}>
+        <section className="ds-export-output" aria-label={t("export.generatedOutput")}>
           <div className="ds-export-filename">{file.filename}</div>
           <CodePreview content={file.content} format={selectedFormat} />
         </section>
@@ -295,11 +287,11 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
         <span role="status">{status && statusText[status]}</span>
         <button type="button" onClick={downloadOutput}>
           <Download size={15} aria-hidden />
-          {t("Download", "ダウンロード")}
+          {t("export.download")}
         </button>
         <button type="button" className="ds-export-copy" onClick={copyOutput}>
           <Copy size={15} aria-hidden />
-          {t("Copy", "コピー")}
+          {t("export.copy")}
         </button>
       </footer>
     </dialog>

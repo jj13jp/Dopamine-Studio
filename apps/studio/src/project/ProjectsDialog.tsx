@@ -4,7 +4,7 @@ import { projectSchema, type Project } from "@dopamine-studio/schema"
 import { studioDatabase, type ProjectRecord } from "@/project/database"
 import { importProject } from "@/project/import"
 import { useStudio } from "@/project/store"
-import { localize, useLanguage } from "@/preferences"
+import { useTranslation, useLanguage } from "@/preferences"
 import "@/project/projects.css"
 
 interface ProjectsDialogProps {
@@ -19,7 +19,7 @@ const dateFormats = {
 
 export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
   const language = useLanguage()
-  const t = (en: string, ja: string) => localize(language, en, ja)
+  const t = useTranslation()
   const headingId = useId()
   const nameId = useId()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -92,11 +92,7 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
     try {
       openProject(await importProject(file, language))
     } catch (cause) {
-      setImportError(
-        cause instanceof Error
-          ? cause.message
-          : t("Could not read the JSON file.", "JSON ファイルを読み込めませんでした。"),
-      )
+      setImportError(cause instanceof Error ? cause.message : t("projects.readError"))
       setError("import")
     } finally {
       setBusy(false)
@@ -118,14 +114,16 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
   }
 
   const errorText = {
-    load: t("Could not load saved projects.", "保存済みプロジェクトを読み込めませんでした。"),
-    delete: t("Could not delete the project.", "プロジェクトを削除できませんでした。"),
-    format: t(
-      "This saved project uses an unsupported format.",
-      "このプロジェクトの保存形式には対応していません。",
-    ),
+    load: t("projects.loadError"),
+    delete: t("projects.deleteError"),
+    format: t("projects.unsupportedFormat"),
     import: importError,
   }
+
+  // Preserve the emphasized project name without hard-coding the sentence order in JSX.
+  const [deletePrefix, deleteSuffix] = t("projects.deleteConfirmation", { name: "\u0000" }).split(
+    "\u0000",
+  )
 
   return (
     <dialog
@@ -140,10 +138,10 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
       }}
     >
       <header className="projects-dialog__header">
-        <h2 id={headingId}>{t("Projects", "プロジェクト")}</h2>
+        <h2 id={headingId}>{t("projects.projects")}</h2>
         <button
           type="button"
-          aria-label={t("Close projects", "プロジェクトを閉じる")}
+          aria-label={t("projects.closeProjects")}
           onClick={onClose}
           disabled={busy}
         >
@@ -155,19 +153,13 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
         {deleting ? (
           <div className="projects-dialog__confirm">
             <p>
-              {language === "ja" ? (
-                <>
-                  このブラウザーから <strong>{deleting.project.name}</strong> を削除しますか？
-                </>
-              ) : (
-                <>
-                  Delete <strong>{deleting.project.name}</strong> from this browser?
-                </>
-              )}
+              {deletePrefix}
+              <strong>{deleting.project.name}</strong>
+              {deleteSuffix}
             </p>
             <div className="projects-dialog__actions">
               <button type="button" disabled={busy} onClick={() => setDeleting(null)} autoFocus>
-                {t("Cancel", "キャンセル")}
+                {t("projects.cancel")}
               </button>
               <button
                 type="button"
@@ -175,21 +167,21 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
                 disabled={busy}
                 onClick={() => void deleteProject(deleting)}
               >
-                {t("Delete project", "プロジェクトを削除")}
+                {t("projects.deleteProject")}
               </button>
             </div>
           </div>
         ) : (
           <>
             <form className="projects-dialog__form" onSubmit={createProject}>
-              <label htmlFor={nameId}>{t("Project name", "プロジェクト名")}</label>
+              <label htmlFor={nameId}>{t("projects.projectName")}</label>
               <div className="projects-dialog__actions">
                 <input
                   id={nameId}
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   maxLength={80}
-                  placeholder={t("Untitled effect", "名前のないエフェクト")}
+                  placeholder={t("projects.untitledEffect")}
                   disabled={busy}
                 />
                 <button
@@ -198,15 +190,15 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
                   disabled={busy || !name.trim()}
                 >
                   <Plus size={14} aria-hidden="true" />
-                  {t("Create project", "プロジェクトを作成")}
+                  {t("projects.createProject")}
                 </button>
               </div>
             </form>
             <div className="projects-dialog__list-header">
-              <h3>{t("Saved projects", "保存済みプロジェクト")}</h3>
+              <h3>{t("projects.savedProjects")}</h3>
               <button type="button" onClick={() => fileInput.current?.click()} disabled={busy}>
                 <Upload size={14} aria-hidden="true" />
-                {t("Import JSON", "JSON を読み込む")}
+                {t("projects.importJson")}
               </button>
               <input
                 ref={fileInput}
@@ -217,7 +209,7 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
               />
             </div>
             {projects === undefined ? (
-              <p role="status">{t("Loading projects…", "プロジェクトを読み込み中…")}</p>
+              <p role="status">{t("projects.loadingProjects")}</p>
             ) : projects?.length ? (
               <ul className="projects-dialog__list">
                 {projects.map((record) => (
@@ -236,17 +228,14 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
                       <span>{record.project.name}</span>
                       <small>
                         {record.id === activeId
-                          ? t("Open", "編集中")
+                          ? t("projects.open")
                           : dateFormats[language].format(record.updatedAt)}
                       </small>
                     </button>
                     <button
                       type="button"
                       className="projects-dialog__remove"
-                      aria-label={t(
-                        `Delete ${record.project.name}`,
-                        `${record.project.name} を削除`,
-                      )}
+                      aria-label={t("projects.deleteNamed", { name: record.project.name })}
                       disabled={busy}
                       onClick={() => {
                         setError(null)
@@ -259,9 +248,7 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
                 ))}
               </ul>
             ) : (
-              projects && (
-                <p>{t("No saved projects yet.", "保存済みプロジェクトはまだありません。")}</p>
-              )
+              projects && <p>{t("projects.empty")}</p>
             )}
           </>
         )}
@@ -271,12 +258,7 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
           </p>
         )}
       </div>
-      <footer className="projects-dialog__footer">
-        {t(
-          "Projects are stored in this browser. Clearing site data removes them. Export JSON to keep a backup.",
-          "プロジェクトはこのブラウザーに保存されます。サイトデータを消去すると削除されるため、JSON を書き出してバックアップを残してください。",
-        )}
-      </footer>
+      <footer className="projects-dialog__footer">{t("projects.storageNotice")}</footer>
     </dialog>
   )
 }

@@ -16,3 +16,13 @@
 - JS / TS の文字列と JSX 属性はダブルクォート。セミコロンは自動挿入で構文が変わる場合だけ残す。書き出す React コードにもこの方針を適用する。
 - アプリの内部参照には `@/` を使う。相対パス、旧 `~/`、ワークスペースの非公開パスは Lint で検出する。
 - CSS は整形のみ。既存のダイアログのフォーカス制御、ARIA 属性、ラベルに関する Lint の例外は `biome.json` の対象ファイルに限定している。
+
+## 多言語化
+
+Studio の表示文言は i18next の同梱リソースで管理する。英語は `apps/studio/src/i18n/locales/en.ts`、日本語は `apps/studio/src/i18n/locales/ja.ts`。キーは画面や用途ごとの意味名とし、追加・変更時は両方を更新する。英語リソースから翻訳キーの型を推論するため、翻訳キーの誤記や日本語側の不足は型検査で検出し、テストでもキーと補間変数の一致を確認する。
+
+- React の表示では `useTranslation()`（`@/preferences`）から取得した `t("editor.undo")` を使う。動的な文言は `t("layers.moveLayer", { name })` のように補間する。
+- UI 外では `@/i18n` の `getTranslator(language)` を利用する。言語設定は既存の Zustand / localStorage を唯一の情報源とし、i18next 側に別の設定を保持しない。
+- リソースは静的にバンドルし、外部サービス・翻訳バックエンド・自動言語検出は使用しない。初期言語 en と利用者が選んだ ja/en の保存方法は変わらない。
+- プロジェクト名、レイヤーの保存値、エクスポート用の言語指定は UI 言語と独立させる。表示文言とドメインデータを混同しない。
+- 公式 API: [i18next](https://www.i18next.com/overview/api)・[TypeScript](https://www.i18next.com/overview/typescript)。

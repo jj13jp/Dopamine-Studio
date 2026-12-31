@@ -23,7 +23,7 @@ import {
 } from "lucide-react"
 import { useOpen } from "@/actions"
 import {
-  localize,
+  useTranslation,
   syncPreferencesToDocument,
   updatePreferences,
   useLanguage,
@@ -43,16 +43,14 @@ const Projects = lazy(async () => ({
 const Editor = lazy(async () => ({ default: (await import("@/editor/Editor")).Editor }))
 function Shell() {
   const language = useLanguage()
-  const t = (en: string, ja: string) => localize(language, en, ja)
+  const t = useTranslation()
   const theme = useTheme()
   const nextTheme = theme === "dark" ? "light" : "dark"
   const nextLanguage = language === "en" ? "ja" : "en"
-  const languageLabel = t("Switch to Japanese", "英語に切り替える")
+  const languageLabel = t("shell.switchLanguage")
   const themeLabel =
-    nextTheme === "light"
-      ? t("Switch to light mode", "ライトモードに切り替える")
-      : t("Switch to dark mode", "ダークモードに切り替える")
-  const reduceLabel = t("Reduce motion", "動きを抑える")
+    nextTheme === "light" ? t("shell.switchToLightMode") : t("shell.switchToDarkMode")
+  const reduceLabel = t("shell.reduceMotion")
 
   const studio = useRouterState({ select: (s) => s.location.pathname === "/studio" })
   const [projects, setProjects] = useState(false)
@@ -60,7 +58,7 @@ function Shell() {
     ready = useStudio((s) => s.ready)
   const sound = useStudio((s) => s.sound),
     toggleSound = useStudio((s) => s.toggleSound)
-  const soundLabel = sound ? t("Mute sound", "音を消す") : t("Enable sound", "音を有効にする")
+  const soundLabel = sound ? t("shell.muteSound") : t("shell.enableSound")
   const reduced = useStudio((s) => s.reducedMotion),
     toggleMotion = useStudio((s) => s.toggleMotion)
   const open = useOpen()
@@ -91,11 +89,11 @@ function Shell() {
           <nav>
             <Link className={!studio ? "active" : ""} to="/">
               <Grid2X2 />
-              {t("Presets", "プリセット")}
+              {t("shell.presets")}
             </Link>
             <button type="button" disabled={!ready} onClick={() => setProjects(true)}>
               <FolderOpen />
-              {t("Projects", "プロジェクト")}
+              {t("shell.projects")}
             </button>
           </nav>
           <div className="tools">
@@ -140,18 +138,14 @@ function Shell() {
           </div>
           {!studio && (
             <Button className="studio-cta" disabled={!ready} onClick={() => open()}>
-              {t("Open Studio", "スタジオを開く")} <ArrowUpRight />
+              {t("shell.openStudio")} <ArrowUpRight />
             </Button>
           )}
         </div>
       </header>
-      {ready ? (
-        <Outlet />
-      ) : (
-        <p role="status">{t("Loading projects…", "プロジェクトを読み込み中…")}</p>
-      )}
+      {ready ? <Outlet /> : <p role="status">{t("shell.loadingProjects")}</p>}
       {projects && (
-        <Suspense fallback={t("Loading projects…", "プロジェクトを読み込み中…")}>
+        <Suspense fallback={t("shell.loadingProjects")}>
           <Projects
             onOpen={() => {
               setProjects(false)
@@ -165,9 +159,9 @@ function Shell() {
   )
 }
 function StudioRoute() {
-  const language = useLanguage()
+  const t = useTranslation()
   return (
-    <Suspense fallback={localize(language, "Loading studio…", "スタジオを読み込み中…")}>
+    <Suspense fallback={t("shell.loadingStudio")}>
       <Editor />
     </Suspense>
   )

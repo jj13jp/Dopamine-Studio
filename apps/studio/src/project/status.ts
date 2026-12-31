@@ -1,17 +1,17 @@
-import { type Language, localize } from "@/preferences"
+import { getTranslator, hasKey, type Language } from "@/i18n"
 
-const japaneseStatus: Record<string, string> = {
-  "Saving…": "保存中…",
-  "Saved locally": "このブラウザーに保存しました",
-  "Could not save locally": "このブラウザーに保存できませんでした",
-  "Could not save preferences": "設定を保存できませんでした",
-  "Loading local data…": "ローカルデータを読み込み中…",
-  "Local storage": "ローカルストレージ",
-  "Could not load local data": "ローカルデータを読み込めませんでした",
-  "Invalid project": "無効なプロジェクトです",
-  "Could not save favorites": "お気に入りを保存できませんでした",
-}
+const statusKeys = {
+  "Saving…": "projectStatus.saving",
+  "Saved locally": "projectStatus.savedLocally",
+  "Could not save locally": "projectStatus.couldNotSaveLocally",
+  "Could not save preferences": "projectStatus.couldNotSavePreferences",
+  "Loading local data…": "projectStatus.loadingLocalData",
+  "Local storage": "projectStatus.localStorage",
+  "Could not load local data": "projectStatus.couldNotLoadLocalData",
+  "Invalid project": "projectStatus.invalidProject",
+  "Could not save favorites": "projectStatus.couldNotSaveFavorites",
+} as const
 
 export function localizeProjectStatus(language: Language, status: string) {
-  return localize(language, status, japaneseStatus[status] ?? status)
+  return hasKey(statusKeys, status) ? getTranslator(language)(statusKeys[status]) : status
 }

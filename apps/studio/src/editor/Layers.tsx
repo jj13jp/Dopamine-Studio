@@ -1,20 +1,14 @@
+import { getTranslator, type Language } from "@/i18n"
 import { DragDropProvider } from "@dnd-kit/react"
-import { localize, useLanguage } from "@/preferences"
+import { useTranslation, useLanguage } from "@/preferences"
 import { useSortable, isSortable } from "@dnd-kit/react/sortable"
 import { GripVertical, Eye, EyeOff, Copy, Trash2 } from "lucide-react"
 import { createLayer, type Layer } from "@dopamine-studio/schema"
 const types = ["motion", "particles", "glow", "sound", "counter"] as const
-const japaneseTypes = {
-  motion: "モーション",
-  particles: "パーティクル",
-  glow: "発光",
-  sound: "サウンド",
-  counter: "カウンター",
-}
-export function layerLabel(language: ReturnType<typeof useLanguage>, layer: Layer) {
+export function layerLabel(language: Language, layer: Layer) {
   const defaultName = layer.type[0].toUpperCase() + layer.type.slice(1)
   return layer.name === defaultName
-    ? localize(language, layer.name, japaneseTypes[layer.type])
+    ? getTranslator(language)(`layers.defaultNames.${layer.type}`)
     : layer.name
 }
 type Props = {
@@ -32,15 +26,12 @@ function Row({
   layers,
 }: Props & { layer: Layer; index: number }) {
   const language = useLanguage()
+  const t = useTranslation()
   const name = layerLabel(language, layer)
   const { ref, handleRef } = useSortable({ id: layer.id, index })
   return (
     <div ref={ref} className={"layer " + layer.type} data-active={selected === layer.id}>
-      <button
-        type="button"
-        ref={handleRef}
-        aria-label={localize(language, "Move " + name, name + "を移動")}
-      >
+      <button type="button" ref={handleRef} aria-label={t("layers.moveLayer", { name })}>
         <GripVertical />
       </button>
       <button type="button" className="layerName" onClick={() => select(layer.id)}>
@@ -49,7 +40,7 @@ function Row({
       </button>
       <button
         type="button"
-        aria-label={localize(language, "Enable " + name, name + "の有効化")}
+        aria-label={t("layers.enableLayer", { name })}
         aria-pressed={layer.enabled}
         onClick={() => update(layers.with(index, { ...layer, enabled: !layer.enabled }))}
       >
@@ -59,7 +50,7 @@ function Row({
   )
 }
 export function Layers(props: Props) {
-  const language = useLanguage()
+  const t = useTranslation()
   const { layers, selected, select, update } = props
   const item = layers.find((l) => l.id === selected)
   function add(layer: Layer) {
@@ -69,7 +60,7 @@ export function Layers(props: Props) {
   return (
     <aside className="layers">
       <h3>
-        {localize(language, "Layers", "レイヤー")} <span>{layers.length}</span>
+        {t("layers.layers")} <span>{layers.length}</span>
       </h3>
       <DragDropProvider
         onDragEnd={({ operation, canceled }) => {
@@ -87,7 +78,7 @@ export function Layers(props: Props) {
       <div className="layerActions">
         <select
           disabled={layers.length >= 24}
-          aria-label={localize(language, "Add layer", "レイヤーを追加")}
+          aria-label={t("layers.addLayer")}
           value=""
           onChange={(e) => {
             const type = types.find((t) => t === e.target.value)
@@ -95,17 +86,17 @@ export function Layers(props: Props) {
           }}
         >
           <option disabled value="">
-            {localize(language, "+ Add layer", "＋ レイヤーを追加")}
+            {t("layers.addLayerPlaceholder")}
           </option>
-          {types.map((t) => (
-            <option key={t} value={t}>
-              {localize(language, t, japaneseTypes[t])}
+          {types.map((type) => (
+            <option key={type} value={type}>
+              {t(`layers.types.${type}`)}
             </option>
           ))}
         </select>
         <button
           type="button"
-          title={localize(language, "Duplicate layer", "レイヤーを複製")}
+          title={t("layers.duplicateLayer")}
           disabled={!item || layers.length >= 24}
           onClick={() =>
             item &&
@@ -116,7 +107,7 @@ export function Layers(props: Props) {
         </button>
         <button
           type="button"
-          title={localize(language, "Delete layer", "レイヤーを削除")}
+          title={t("layers.deleteLayer")}
           disabled={!item}
           onClick={() => update(layers.filter((l) => l.id !== selected))}
         >

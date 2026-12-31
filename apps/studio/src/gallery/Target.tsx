@@ -10,7 +10,7 @@ import {
   MousePointer2,
   Sparkles,
 } from "lucide-react"
-import { localize, useLanguage } from "@/preferences"
+import { useTranslation } from "@/preferences"
 import type { Project } from "@dopamine-studio/schema"
 import { presets } from "@dopamine-studio/presets"
 import type { CSSProperties } from "react"
@@ -20,7 +20,7 @@ export function theme(project: Project) {
   return { className: "target " + id, style: { "--tint": color } as CSSProperties }
 }
 export function Target({ project }: { project: Project }) {
-  const language = useLanguage()
+  const t = useTranslation()
   const counter = project.effects.find((l) => l.enabled && l.type === "counter")
   const value =
     counter?.type === "counter" ? <span data-counter="">{counter.config.from}</span> : null
@@ -40,7 +40,7 @@ export function Target({ project }: { project: Project }) {
       return (
         <>
           <TriangleAlert />
-          {localize(language, "Retry", "再試行")}
+          {t("target.retry")}
         </>
       )
     case "star":
@@ -51,14 +51,14 @@ export function Target({ project }: { project: Project }) {
       return (
         <>
           <MousePointer2 fill="currentColor" />
-          {localize(language, "Press me", "押してみる")}
+          {t("target.pressMe")}
         </>
       )
     case "confetti":
       return (
         <>
           <PartyPopper />
-          {localize(language, "Celebrate", "お祝いする")}
+          {t("target.celebrate")}
         </>
       )
     case "level":
@@ -67,7 +67,7 @@ export function Target({ project }: { project: Project }) {
       return (
         <>
           <Sparkles />
-          {localize(language, "Activate", "実行")}
+          {t("target.activate")}
         </>
       )
   }

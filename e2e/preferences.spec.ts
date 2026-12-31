@@ -54,3 +54,19 @@ test.describe("Japanese light mode on mobile", () => {
     expect(widths.content).toBeLessThanOrEqual(widths.viewport)
   })
 })
+
+test("searches both preset languages and preserves names while the UI language changes", async ({
+  page,
+}) => {
+  await page.goto("/")
+  const search = page.getByRole("searchbox", { name: "Search presets" })
+  await search.fill("いいねポップ")
+  await expect(page.getByRole("button", { name: "Edit Like Pop" })).toBeVisible()
+  await page.getByRole("button", { name: "Switch to Japanese" }).click()
+  await expect(page.getByRole("button", { name: "いいねポップを編集" })).toBeVisible()
+  await page.getByRole("searchbox", { name: "プリセットを検索" }).fill("Like Pop")
+  await page.getByRole("button", { name: "いいねポップを編集" }).click()
+  await expect(page.getByRole("textbox", { name: "プロジェクト", exact: true })).toHaveValue(
+    "Like Pop",
+  )
+})

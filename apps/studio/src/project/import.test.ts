@@ -36,3 +36,12 @@ describe("project JSON import", () => {
     ).rejects.toThrow("invalid")
   })
 })
+
+it("localized import errors keep schema paths in the requested UI language", async () => {
+  await expect(importProject(new Blob(["{"]), "ja")).rejects.toThrow(
+    "ファイルの内容が有効な JSON ではありません。",
+  )
+  await expect(
+    importProject(new Blob([JSON.stringify({ ...project, trigger: "invalid" })]), "ja"),
+  ).rejects.toThrow("プロジェクト内の「trigger」が無効です。")
+})

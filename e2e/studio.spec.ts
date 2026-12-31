@@ -67,3 +67,19 @@ test("editing a visual track immediately previews its new values without audio",
   await frames.press("Enter")
   await expect(page.getByLabel("Play preview")).toHaveCSS("transform", /matrix\(1\.8/)
 })
+
+test("closing export returns focus to the gallery and Studio launch buttons", async ({ page }) => {
+  await page.goto("/")
+  const dialog = page.getByRole("dialog", { name: "Export effect" })
+  const galleryExport = page.getByRole("button", { name: "Export Success Burst", exact: true })
+  await galleryExport.press("Enter")
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(galleryExport).toBeFocused()
+
+  await page.getByRole("button", { name: "Edit Success Burst" }).click()
+  const studioExport = page.getByRole("button", { name: "Export", exact: true })
+  await studioExport.press("Enter")
+  await dialog.getByRole("button", { name: "Close export" }).press("Enter")
+  await expect(studioExport).toBeFocused()
+})

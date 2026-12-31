@@ -25,6 +25,7 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
   const nameId = useId()
   const dialog = useRef<HTMLDialogElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
+  const restoreDeleteFocus = useRef<string>(null)
   const [projects, setProjects] = useState<ProjectRecord[] | null>()
   const [name, setName] = useState("")
   const [error, setError] = useState<"load" | "delete" | "format" | "import" | null>(null)
@@ -67,6 +68,17 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
   function openProject(project: Project) {
     open(project)
     onOpen()
+  }
+
+  function dismiss() {
+    dialog.current?.close()
+    onClose()
+  }
+
+  function cancelDelete() {
+    if (!deleting) return
+    restoreDeleteFocus.current = deleting.id
+    setDeleting(null)
   }
 
   function createProject(event: FormEvent<HTMLFormElement>) {
@@ -129,8 +141,8 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
       onCancel={(event) => {
         event.preventDefault()
         if (busy) return
-        if (deleting) setDeleting(null)
-        else onClose()
+        if (deleting) cancelDelete()
+        else dismiss()
       }}
     >
       <header className="projects-dialog__header">
@@ -138,7 +150,7 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
         <button
           type="button"
           aria-label={t("projects.closeProjects")}
-          onClick={onClose}
+          onClick={dismiss}
           disabled={busy}
         >
           <X size={16} aria-hidden="true" />
@@ -156,7 +168,7 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
               />
             </p>
             <div className="projects-dialog__actions">
-              <button type="button" disabled={busy} onClick={() => setDeleting(null)} autoFocus>
+              <button type="button" disabled={busy} onClick={cancelDelete} autoFocus>
                 {t("projects.cancel")}
               </button>
               <button
@@ -235,6 +247,12 @@ export function ProjectsDialog({ onClose, onOpen }: ProjectsDialogProps) {
                       className="projects-dialog__remove"
                       aria-label={t("projects.deleteNamed", { name: record.project.name })}
                       disabled={busy}
+                      ref={(button) => {
+                        if (button && restoreDeleteFocus.current === record.id) {
+                          restoreDeleteFocus.current = null
+                          button.focus()
+                        }
+                      }}
                       onClick={() => {
                         setError(null)
                         setDeleting(record)

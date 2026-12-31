@@ -196,7 +196,10 @@ export function Gallery() {
                     className="icon"
                     title={t("gallery.export")}
                     aria-label={t("gallery.exportPreset", { name })}
-                    onClick={() => share(project)}
+                    onClick={(event) => {
+                      event.currentTarget.focus({ preventScroll: true })
+                      share(project)
+                    }}
                   >
                     <CodeXml />
                   </button>

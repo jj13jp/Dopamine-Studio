@@ -133,7 +133,12 @@ function Workspace({ project }: { project: Project }) {
           <Redo2 />
         </button>
         <span role="status">{localizeProjectStatus(t, status)}</span>
-        <Button onClick={() => share(true)}>
+        <Button
+          onClick={(event) => {
+            event.currentTarget.focus({ preventScroll: true })
+            share(true)
+          }}
+        >
           <Upload />
           {t("editor.export")}
         </Button>

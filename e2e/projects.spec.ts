@@ -46,6 +46,20 @@ test("favorite presets survive reloading the gallery", async ({ page }) => {
   await expect(favorite).toHaveAttribute("aria-pressed", "false")
 })
 
+test("closing project management returns focus to its launch button", async ({ page }) => {
+  await page.goto("/")
+  const launcher = page.getByRole("button", { name: "Projects", exact: true })
+  await expect(launcher).toBeEnabled()
+  await launcher.press("Enter")
+  const dialog = page.getByRole("dialog", { name: "Projects", exact: true })
+  await expect(dialog).toBeVisible()
+  await page.keyboard.press("Escape")
+  await expect(launcher).toBeFocused()
+  await launcher.press("Enter")
+  await dialog.getByRole("button", { name: "Close projects" }).press("Enter")
+  await expect(launcher).toBeFocused()
+})
+
 test("downloaded JSON re-imports as an equivalent local project", async ({ page }, testInfo) => {
   await page.goto("/")
   await page.getByRole("button", { name: "Export Success Burst" }).click()
@@ -96,7 +110,10 @@ test("projects can be created, reopened, and deleted with confirmation", async (
   await deleteFirst.click()
   await expect(projects.getByText("Delete First draft from this browser?")).toBeVisible()
   await projects.getByRole("button", { name: "Cancel", exact: true }).click()
-  await expect(deleteFirst).toBeVisible()
+  await expect(deleteFirst).toBeFocused()
+  await deleteFirst.press("Enter")
+  await page.keyboard.press("Escape")
+  await expect(deleteFirst).toBeFocused()
   await deleteFirst.click()
   await projects.getByRole("button", { name: "Delete project", exact: true }).click()
   await expect(deleteFirst).toHaveCount(0)

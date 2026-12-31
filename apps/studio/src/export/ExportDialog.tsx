@@ -118,6 +118,11 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
     }
   }, [])
 
+  function dismiss() {
+    dialog.current?.close()
+    onClose()
+  }
+
   function clearStatus() {
     request.current += 1
     setStatus(null)
@@ -165,7 +170,7 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault()
-        onClose()
+        dismiss()
       }}
     >
       <header className="ds-export-header">
@@ -177,7 +182,7 @@ export function ExportDialog({ project, onClose }: ExportDialogProps) {
           type="button"
           className="ds-export-close"
           aria-label={t("export.closeExport")}
-          onClick={onClose}
+          onClick={dismiss}
         >
           <X size={17} aria-hidden />
         </button>

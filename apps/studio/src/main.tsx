@@ -88,7 +88,14 @@ function Shell() {
               <Grid2X2 />
               {t("shell.presets")}
             </Link>
-            <button type="button" disabled={!ready} onClick={() => setProjects(true)}>
+            <button
+              type="button"
+              disabled={!ready}
+              onClick={(event) => {
+                event.currentTarget.focus({ preventScroll: true })
+                setProjects(true)
+              }}
+            >
               <FolderOpen />
               {t("shell.projects")}
             </button>

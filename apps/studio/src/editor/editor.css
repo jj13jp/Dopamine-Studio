@@ -250,9 +250,6 @@
     height: auto;
     border-top: 1px solid var(--line);
   }
-  .workspace [data-panel]:has(.playback-panel) {
-    order: -1;
-  }
   .workspace .playback {
     grid-template-rows: clamp(200px, 36svh, 270px) auto;
     height: auto;

@@ -22,7 +22,10 @@ test("Japanese gallery categories and header controls stay usable on a narrow ph
   expect(button?.height).toBeCloseTo(44, 1)
 })
 
-test("mobile Studio exposes layer creation, inspection, and preview", async ({ page }) => {
+test("mobile Studio exposes layer creation, inspection, and preview", async ({
+  page,
+  browserName,
+}) => {
   await page.goto("/")
   await page.getByRole("button", { name: "Open Studio" }).tap()
   await expect(page.getByRole("button", { name: "Play preview" })).toBeInViewport()
@@ -36,6 +39,10 @@ test("mobile Studio exposes layer creation, inspection, and preview", async ({ p
   expect(panels.preview.width).toBeCloseTo(320, 1)
   expect(panels.layers.width).toBeCloseTo(320, 1)
   expect(panels.layers.top).toBeGreaterThanOrEqual(panels.preview.bottom - 0.1)
+  await page.getByRole("button", { name: "Export", exact: true }).focus()
+  // WebKit uses Option-Tab to include all controls in keyboard navigation.
+  await page.keyboard.press(browserName === "webkit" ? "Alt+Tab" : "Tab")
+  await expect(page.getByRole("button", { name: "Play preview" })).toBeFocused()
   await page.getByLabel("Add layer").selectOption("counter")
   const inspector = page.locator(".inspector")
   const to = inspector.getByRole("spinbutton", { name: "To", exact: true })

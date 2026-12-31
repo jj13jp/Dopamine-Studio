@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, useSyncExternalStore } from "react"
 import { useTranslation } from "react-i18next"
 import { Undo2, Redo2, Upload } from "lucide-react"
 import { Group, Panel, Separator } from "react-resizable-panels"
@@ -11,6 +11,18 @@ import { Layers } from "@/editor/Layers"
 import { Playback } from "@/editor/Playback"
 import { Inspector, Field } from "@/editor/Inspector"
 import "@/editor/editor.css"
+
+const compactLayoutQuery = "(max-width: 820px)"
+
+function subscribeCompactLayout(onChange: () => void) {
+  const media = window.matchMedia(compactLayoutQuery)
+  media.addEventListener("change", onChange)
+  return () => media.removeEventListener("change", onChange)
+}
+
+function isCompactLayout() {
+  return window.matchMedia(compactLayoutQuery).matches
+}
 
 export function Editor() {
   const { t } = useTranslation()
@@ -26,6 +38,7 @@ export function Editor() {
 }
 function Workspace({ project }: { project: Project }) {
   const { t } = useTranslation()
+  const compact = useSyncExternalStore(subscribeCompactLayout, isCompactLayout)
   const [id, select] = useState(""),
     [exporting, share] = useState(false)
   const edit = useStudio((s) => s.edit),
@@ -53,6 +66,29 @@ function Workspace({ project }: { project: Project }) {
     document.addEventListener("keydown", key)
     return () => document.removeEventListener("keydown", key)
   }, [undo, redo])
+
+  const layersPanel = (
+    <Panel
+      key="layers"
+      defaultSize="240px"
+      minSize="190px"
+      maxSize="360px"
+      className="side layers-panel"
+    >
+      <Layers
+        layers={layers}
+        selected={layer?.id}
+        select={select}
+        update={(effects) => edit({ ...project, effects })}
+      />
+    </Panel>
+  )
+  const playbackPanel = (
+    <Panel key="playback" minSize="30%" className="playback-panel">
+      <Playback project={project} select={select} />
+    </Panel>
+  )
+
   return (
     <main className="editor">
       <div className="bar">
@@ -103,18 +139,9 @@ function Workspace({ project }: { project: Project }) {
         </Button>
       </div>
       <Group orientation="horizontal" className="workspace">
-        <Panel defaultSize="240px" minSize="190px" maxSize="360px" className="side layers-panel">
-          <Layers
-            layers={layers}
-            selected={layer?.id}
-            select={select}
-            update={(effects) => edit({ ...project, effects })}
-          />
-        </Panel>
+        {compact ? playbackPanel : layersPanel}
         <Separator />
-        <Panel minSize="30%" className="playback-panel">
-          <Playback project={project} select={select} />
-        </Panel>
+        {compact ? layersPanel : playbackPanel}
         <Separator />
         <Panel className="side inspector-panel" defaultSize="288px" minSize="240px" maxSize="400px">
           {layer && (

@@ -2,6 +2,30 @@ import { expect, test } from "@playwright/test"
 
 test.use({ actionTimeout: 5000 })
 
+test("the shared header stays above the gallery and mobile editor while scrolling", async ({
+  page,
+}) => {
+  await page.goto("/")
+  const header = page.getByRole("banner")
+  const content = page.getByRole("main")
+  async function checkHeader(width: number) {
+    await page.setViewportSize({ width, height: 568 })
+    await expect(content).toBeVisible()
+    await page.evaluate(() => window.scrollTo(0, 0))
+    const bottom = await header.evaluate((el) => el.getBoundingClientRect().bottom)
+    expect((await content.boundingBox())?.y).toBeCloseTo(bottom, 0)
+    await page.evaluate(() => window.scrollTo(0, 300))
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+    expect((await header.boundingBox())?.y).toBe(0)
+  }
+
+  await checkHeader(1280)
+  await header.getByRole("button", { name: "Switch to Japanese" }).click()
+  await header.getByRole("button", { name: "スタジオを開く" }).click()
+  await expect(page.getByRole("heading", { name: "タイムライン" })).toBeVisible()
+  await checkHeader(320)
+})
+
 test("applies and restores Japanese and light mode across Studio screens", async ({ page }) => {
   await page.goto("/")
   const header = page.getByRole("banner")

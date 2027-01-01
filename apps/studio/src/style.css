@@ -1,6 +1,7 @@
 @import "tailwindcss";
 :root {
   color-scheme: dark;
+  --header-height: 73px;
   --bg: light-dark(#f6f4f9, #0d0d11);
   --line: light-dark(#ded9e7, #292931);
   --muted: light-dark(#615b6e, #a1a1b0);
@@ -46,6 +47,18 @@ header {
   border-bottom: 1px solid var(--line);
   background: light-dark(#fff, #101014);
 }
+html:has(#root > header) {
+  scroll-padding-top: calc(var(--header-height) + 6px);
+}
+#root:has(> header) {
+  padding-top: var(--header-height);
+}
+#root > header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  height: var(--header-height);
+}
 .nav,
 .brand,
 nav,
@@ -65,7 +78,7 @@ nav > *,
   align-items: center;
 }
 .nav {
-  height: 72px;
+  height: 100%;
   gap: 18px;
 }
 .nav > .brand {
@@ -474,11 +487,13 @@ dialog::backdrop {
   }
 }
 @media (max-width: 760px) {
+  :root {
+    --header-height: 103px;
+  }
   .nav {
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-areas: "brand tools" "pages studio";
-    height: auto;
     gap: 4px 8px;
     padding-top: 6px;
   }
